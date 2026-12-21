@@ -66,7 +66,40 @@ No approval date or signature is fabricated in this record.
 - If the team decides a corrected baseline is required, create a new tag name and record its full SHA after formal review and approval.
 - Keep this review record with the repository evidence.
 
-## 6. Evidence links
+## 6. Baseline scope verification
+
+### Verification evidence
+
+The BL1 tag was inspected using:
+
+- `git cat-file -t BL1`
+- `git cat-file -p BL1`
+- `git ls-tree -r --name-only BL1`
+
+The tag is an annotated Git tag (object type `tag`, tag object SHA `158c6506601dadf2e88929b08af70ab558f327b5`) pointing to commit:
+
+`f63ef2795e5e5d70a9c6daa828ab197c4226a1c0`
+
+### Scope discrepancy
+
+A comparison between the BL1 tagged tree and the current `main` branch documentation identified the following items in `main` that are absent from BL1:
+
+- `docs/CWS-CIR-001_v1.0.docx`
+- `docs/CWS-SCMP-001_v1.1.md`
+- `docs/Group_5_Colab_Workspace_Tools_and_Technologies.pdf`
+- `docs/ci_verification_report.md`
+- `docs/requirements/CWS-REQ-001_SRS.md`
+- `docs/ui_mockups/`
+
+As a result, the only documentation file present in the BL1 tagged tree is `docs/baselines/BL1-BASELINE-RECORD.md`. Later artifacts such as `docs/change_control/` and `docs/baselines/BL2-BASELINE-RECORD.md` were created after BL1 and are therefore outside the scope of this comparison.
+
+### Disposition
+
+The absence of these items is recorded as a baseline scope discrepancy requiring review by the project team or Configuration Control Board (CCB).
+
+No changes have been made to the existing BL1 tag. Formal approval status remains unconfirmed pending documented review and disposition.
+
+## 7. Evidence links
 
 - [BL1 tag](https://github.com/itsfornothing/Colab_Workspace/releases/tag/BL1)
 - [Tagged commit](https://github.com/itsfornothing/Colab_Workspace/commit/f63ef2795e5e5d70a9c6daa828ab197c4226a1c0)
