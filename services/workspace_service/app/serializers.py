@@ -7,7 +7,7 @@ from .models import (
  
  
 class WorkspaceSerializer(serializers.ModelSerializer):
-    owner_id     = serializers.UUIDField(source="owner.id", read_only=True)
+    owner_id     = serializers.CharField(source="owner.username", read_only=True)
     owner_email  = serializers.CharField(source="owner.email", read_only=True)
     member_count = serializers.SerializerMethodField()
  
@@ -24,7 +24,7 @@ class WorkspaceSerializer(serializers.ModelSerializer):
  
  
 class MembershipSerializer(serializers.ModelSerializer):
-    user_id  = serializers.UUIDField(source="user.id", read_only=True)
+    user_id  = serializers.CharField(source="user.username", read_only=True)
     email    = serializers.CharField(source="user.email", read_only=True)
     username = serializers.CharField(source="user.username", read_only=True)
  
@@ -48,7 +48,7 @@ class TeamSerializer(serializers.ModelSerializer):
  
  
 class TeamMembershipSerializer(serializers.ModelSerializer):
-    user_id  = serializers.UUIDField(source="user.id", read_only=True)
+    user_id  = serializers.CharField(source="user.username", read_only=True)
     email    = serializers.CharField(source="user.email", read_only=True)
     team_id  = serializers.UUIDField(source="team.id", read_only=True)
  
@@ -75,7 +75,7 @@ class ChannelSerializer(serializers.ModelSerializer):
  
  
 class MessageReactionSerializer(serializers.ModelSerializer):
-    user_id = serializers.UUIDField(source="user.id", read_only=True)
+    user_id = serializers.CharField(source="user.username", read_only=True)
  
     class Meta:
         model  = MessageReaction
@@ -83,7 +83,7 @@ class MessageReactionSerializer(serializers.ModelSerializer):
  
  
 class MessageSerializer(serializers.ModelSerializer):
-    sender_id   = serializers.UUIDField(source="sender.id", read_only=True)
+    sender_id   = serializers.CharField(source="sender.username", read_only=True)
     sender_name = serializers.CharField(source="sender.username", read_only=True)
     reactions   = MessageReactionSerializer(many=True, read_only=True)
     reply_count = serializers.SerializerMethodField()
