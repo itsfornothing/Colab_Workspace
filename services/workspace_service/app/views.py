@@ -1,4 +1,5 @@
 import logging
+import uuid
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.exceptions import PermissionDenied, ValidationError, NotFound
@@ -33,13 +34,29 @@ logger = logging.getLogger(__name__)
 # Workspace CRUD                                                       #
 # ------------------------------------------------------------------ #
  
+def _invalidate_workspace_members_cache(workspace, extra_user_id=None):
+    """Invalidate cached workspace lists for all members of a workspace."""
+    member_user_ids = list(
+        Membership.objects.filter(workspace=workspace).values_list("user_id", flat=True)
+    )
+    if extra_user_id is not None and extra_user_id not in member_user_ids:
+        member_user_ids.append(extra_user_id)
+    for uid in member_user_ids:
+        cache.delete(f"user_workspaces_{uid}")
+
+
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
 def create_workspace(request):
-    name = request.data.get("name", "").strip()
+    raw_name = request.data.get("name", "")
+    if not isinstance(raw_name, str):
+        raise ValidationError({"detail": "Workspace name must be a string."})
+    name = raw_name.strip()
     if not name:
         raise ValidationError({"detail": "Workspace name is required."})
- 
+    if len(name) > 255:
+        raise ValidationError({"detail": "Workspace name cannot exceed 255 characters."})
+
     workspace = create_workspace_service(
         request.user, name, request.data.get("description", "")
     )
@@ -82,14 +99,14 @@ def workspace_detail(request, workspace_id):
             if field in request.data:
                 setattr(workspace, field, request.data[field])
         workspace.save()
-        cache.delete(f"user_workspaces_{request.user.id}")
+        _invalidate_workspace_members_cache(workspace, extra_user_id=request.user.id)
         return Response(WorkspaceSerializer(workspace).data)
  
     # DELETE
     if not is_admin(request.user, workspace):
         raise PermissionDenied({"detail": "Only admins can delete workspaces."})
+    _invalidate_workspace_members_cache(workspace, extra_user_id=request.user.id)
     workspace.delete()
-    cache.delete(f"user_workspaces_{request.user.id}")
     return Response({"message": "Workspace deleted."})
  
  
@@ -99,12 +116,17 @@ def switch_workspace(request):
     workspace_id = request.data.get("workspace_id")
     if not workspace_id:
         raise ValidationError({"detail": "workspace_id is required."})
- 
-    workspace = get_object_or_404(Workspace, id=workspace_id)
- 
+
+    try:
+        parsed_workspace_id = uuid.UUID(str(workspace_id))
+    except (ValueError, TypeError, AttributeError):
+        raise ValidationError({"detail": "workspace_id must be a valid UUID."})
+
+    workspace = get_object_or_404(Workspace, id=parsed_workspace_id, is_active=True)
+
     if not Membership.objects.filter(user=request.user, workspace=workspace).exists():
         raise PermissionDenied({"detail": "Not a member."})
- 
+
     cache.set(f"current_workspace:{request.user.id}", str(workspace.id), timeout=3600)
     return Response({"message": "Switched.", "workspace_id": str(workspace.id)})
  

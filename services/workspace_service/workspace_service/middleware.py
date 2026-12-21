@@ -81,7 +81,7 @@ def _get_user_from_token(token: str):
         if not user_id:
             return AnonymousUser()
  
-        user = User.objects.get(id=user_id)
+        user = User.objects.get(username=user_id)
         cache.set(f"ws_session:{token}", user.id, timeout=300)
         return user
     except (InvalidToken, TokenError, Exception):
