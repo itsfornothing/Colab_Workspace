@@ -10,7 +10,7 @@ Report Summary
 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
 │ usr/local/lib/python3.13/site-packages/anyio-4.16.0.dist-info/METADATA           │ python-pkg │        0        │    -    │
 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
-│ usr/local/lib/python3.13/site-packages/asgiref-3.13.0.dist-info/METADATA         │ python-pkg │        0        │    -    │
+│ usr/local/lib/python3.13/site-packages/asgiref-3.14.0.dist-info/METADATA         │ python-pkg │        0        │    -    │
 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
 │ usr/local/lib/python3.13/site-packages/attrs-26.1.0.dist-info/METADATA           │ python-pkg │        0        │    -    │
 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
@@ -137,7 +137,7 @@ Report Summary
 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
 │ usr/local/lib/python3.13/site-packages/ujson-6.1.0.dist-info/METADATA            │ python-pkg │        0        │    -    │
 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
-│ usr/local/lib/python3.13/site-packages/urllib3-2.8.0.dist-info/METADATA          │ python-pkg │        0        │    -    │
+│ usr/local/lib/python3.13/site-packages/urllib3-2.8.1.dist-info/METADATA          │ python-pkg │        0        │    -    │
 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
 │ usr/local/lib/python3.13/site-packages/uvicorn-0.32.1.dist-info/METADATA         │ python-pkg │        0        │    -    │
 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
@@ -207,7 +207,7 @@ Report Summary
 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
 │ usr/local/lib/python3.13/site-packages/anyio-4.16.0.dist-info/METADATA           │ python-pkg │        0        │    -    │
 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
-│ usr/local/lib/python3.13/site-packages/asgiref-3.13.0.dist-info/METADATA         │ python-pkg │        0        │    -    │
+│ usr/local/lib/python3.13/site-packages/asgiref-3.14.0.dist-info/METADATA         │ python-pkg │        0        │    -    │
 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
 │ usr/local/lib/python3.13/site-packages/attrs-26.1.0.dist-info/METADATA           │ python-pkg │        0        │    -    │
 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
@@ -348,7 +348,7 @@ Report Summary
 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
 │ usr/local/lib/python3.13/site-packages/ujson-6.1.0.dist-info/METADATA            │ python-pkg │        0        │    -    │
 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
-│ usr/local/lib/python3.13/site-packages/urllib3-2.8.0.dist-info/METADATA          │ python-pkg │        0        │    -    │
+│ usr/local/lib/python3.13/site-packages/urllib3-2.8.1.dist-info/METADATA          │ python-pkg │        0        │    -    │
 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
 │ usr/local/lib/python3.13/site-packages/uvicorn-0.32.1.dist-info/METADATA         │ python-pkg │        0        │    -    │
 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
@@ -412,7 +412,7 @@ Report Summary
 ┌───────────────────────────────────┬────────┬─────────────────┬─────────┐
 │              Target               │  Type  │ Vulnerabilities │ Secrets │
 ├───────────────────────────────────┼────────┼─────────────────┼─────────┤
-│ colaba/gateway:ci (alpine 3.24.4) │ alpine │        3        │    -    │
+│ colaba/gateway:ci (alpine 3.24.4) │ alpine │        9        │    -    │
 └───────────────────────────────────┴────────┴─────────────────┴─────────┘
 Legend:
 - '-': Not scanned
@@ -430,22 +430,46 @@ To disable this notice, set the TRIVY_DISABLE_VEX_NOTICE environment variable.
 
 colaba/gateway:ci (alpine 3.24.4)
 =================================
-Total: 3 (HIGH: 3, CRITICAL: 0)
+Total: 9 (HIGH: 9, CRITICAL: 0)
 
 ┌───────────────┬─────────────────┬──────────┬────────┬───────────────────┬───────────────┬───────────────────────────────────────────────────────────┐
 │    Library    │  Vulnerability  │ Severity │ Status │ Installed Version │ Fixed Version │                           Title                           │
 ├───────────────┼─────────────────┼──────────┼────────┼───────────────────┼───────────────┼───────────────────────────────────────────────────────────┤
-│ busybox       │ CVE-2026-140044 │ HIGH     │ fixed  │ 1.37.0-r31        │ 1.37.0-r32    │ busybox: BusyBox: Information disclosure via unconfigured │
+│ busybox       │ CVE-2026-124747 │ HIGH     │ fixed  │ 1.37.0-r31        │ 1.37.0-r35    │ busybox: Heap buffer overflow in wget FTP resume when the │
+│               │                 │          │        │                   │               │ resume offset...                                          │
+│               │                 │          │        │                   │               │ https://avd.aquasec.com/nvd/cve-2026-124747               │
+│               ├─────────────────┤          │        │                   ├───────────────┼───────────────────────────────────────────────────────────┤
+│               │ CVE-2026-140044 │          │        │                   │ 1.37.0-r32    │ busybox: BusyBox: Information disclosure via unconfigured │
 │               │                 │          │        │                   │               │ HTTP daemon document root                                 │
 │               │                 │          │        │                   │               │ https://avd.aquasec.com/nvd/cve-2026-140044               │
-├───────────────┤                 │          │        │                   │               │                                                           │
-│ busybox-binsh │                 │          │        │                   │               │                                                           │
-│               │                 │          │        │                   │               │                                                           │
-│               │                 │          │        │                   │               │                                                           │
-├───────────────┤                 │          │        │                   │               │                                                           │
-│ ssl_client    │                 │          │        │                   │               │                                                           │
-│               │                 │          │        │                   │               │                                                           │
-│               │                 │          │        │                   │               │                                                           │
+│               ├─────────────────┤          │        │                   ├───────────────┼───────────────────────────────────────────────────────────┤
+│               │ CVE-2026-38754  │          │        │                   │ 1.37.0-r33    │ busybox: Busybox: Denial of Service via heap overflow in  │
+│               │                 │          │        │                   │               │ ifsbreakup() function                                     │
+│               │                 │          │        │                   │               │ https://avd.aquasec.com/nvd/cve-2026-38754                │
+├───────────────┼─────────────────┤          │        │                   ├───────────────┼───────────────────────────────────────────────────────────┤
+│ busybox-binsh │ CVE-2026-124747 │          │        │                   │ 1.37.0-r35    │ busybox: Heap buffer overflow in wget FTP resume when the │
+│               │                 │          │        │                   │               │ resume offset...                                          │
+│               │                 │          │        │                   │               │ https://avd.aquasec.com/nvd/cve-2026-124747               │
+│               ├─────────────────┤          │        │                   ├───────────────┼───────────────────────────────────────────────────────────┤
+│               │ CVE-2026-140044 │          │        │                   │ 1.37.0-r32    │ busybox: BusyBox: Information disclosure via unconfigured │
+│               │                 │          │        │                   │               │ HTTP daemon document root                                 │
+│               │                 │          │        │                   │               │ https://avd.aquasec.com/nvd/cve-2026-140044               │
+│               ├─────────────────┤          │        │                   ├───────────────┼───────────────────────────────────────────────────────────┤
+│               │ CVE-2026-38754  │          │        │                   │ 1.37.0-r33    │ busybox: Busybox: Denial of Service via heap overflow in  │
+│               │                 │          │        │                   │               │ ifsbreakup() function                                     │
+│               │                 │          │        │                   │               │ https://avd.aquasec.com/nvd/cve-2026-38754                │
+├───────────────┼─────────────────┤          │        │                   ├───────────────┼───────────────────────────────────────────────────────────┤
+│ ssl_client    │ CVE-2026-124747 │          │        │                   │ 1.37.0-r35    │ busybox: Heap buffer overflow in wget FTP resume when the │
+│               │                 │          │        │                   │               │ resume offset...                                          │
+│               │                 │          │        │                   │               │ https://avd.aquasec.com/nvd/cve-2026-124747               │
+│               ├─────────────────┤          │        │                   ├───────────────┼───────────────────────────────────────────────────────────┤
+│               │ CVE-2026-140044 │          │        │                   │ 1.37.0-r32    │ busybox: BusyBox: Information disclosure via unconfigured │
+│               │                 │          │        │                   │               │ HTTP daemon document root                                 │
+│               │                 │          │        │                   │               │ https://avd.aquasec.com/nvd/cve-2026-140044               │
+│               ├─────────────────┤          │        │                   ├───────────────┼───────────────────────────────────────────────────────────┤
+│               │ CVE-2026-38754  │          │        │                   │ 1.37.0-r33    │ busybox: Busybox: Denial of Service via heap overflow in  │
+│               │                 │          │        │                   │               │ ifsbreakup() function                                     │
+│               │                 │          │        │                   │               │ https://avd.aquasec.com/nvd/cve-2026-38754                │
 └───────────────┴─────────────────┴──────────┴────────┴───────────────────┴───────────────┴───────────────────────────────────────────────────────────┘
 
 ================ report-media_service.txt ================
@@ -459,7 +483,7 @@ Report Summary
 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
 │ usr/local/lib/python3.13/site-packages/amqp-5.4.2.dist-info/METADATA             │ python-pkg │        0        │    -    │
 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
-│ usr/local/lib/python3.13/site-packages/asgiref-3.13.0.dist-info/METADATA         │ python-pkg │        0        │    -    │
+│ usr/local/lib/python3.13/site-packages/asgiref-3.14.0.dist-info/METADATA         │ python-pkg │        0        │    -    │
 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
 │ usr/local/lib/python3.13/site-packages/attrs-26.1.0.dist-info/METADATA           │ python-pkg │        0        │    -    │
 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
@@ -603,7 +627,7 @@ Report Summary
 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
 │ usr/local/lib/python3.13/site-packages/ujson-6.1.0.dist-info/METADATA            │ python-pkg │        0        │    -    │
 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
-│ usr/local/lib/python3.13/site-packages/urllib3-2.8.0.dist-info/METADATA          │ python-pkg │        0        │    -    │
+│ usr/local/lib/python3.13/site-packages/urllib3-2.8.1.dist-info/METADATA          │ python-pkg │        0        │    -    │
 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
 │ usr/local/lib/python3.13/site-packages/vine-5.1.0.dist-info/METADATA             │ python-pkg │        0        │    -    │
 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
@@ -667,7 +691,7 @@ Report Summary
 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
 │ usr/local/lib/python3.13/site-packages/amqp-5.4.2.dist-info/METADATA             │ python-pkg │        0        │    -    │
 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
-│ usr/local/lib/python3.13/site-packages/asgiref-3.13.0.dist-info/METADATA         │ python-pkg │        0        │    -    │
+│ usr/local/lib/python3.13/site-packages/asgiref-3.14.0.dist-info/METADATA         │ python-pkg │        0        │    -    │
 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
 │ usr/local/lib/python3.13/site-packages/attrs-26.1.0.dist-info/METADATA           │ python-pkg │        0        │    -    │
 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
@@ -808,7 +832,7 @@ Report Summary
 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
 │ usr/local/lib/python3.13/site-packages/ujson-6.1.0.dist-info/METADATA            │ python-pkg │        0        │    -    │
 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
-│ usr/local/lib/python3.13/site-packages/urllib3-2.8.0.dist-info/METADATA          │ python-pkg │        0        │    -    │
+│ usr/local/lib/python3.13/site-packages/urllib3-2.8.1.dist-info/METADATA          │ python-pkg │        0        │    -    │
 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
 │ usr/local/lib/python3.13/site-packages/vine-5.1.0.dist-info/METADATA             │ python-pkg │        0        │    -    │
 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
@@ -870,7 +894,7 @@ Report Summary
 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
 │ colaba/user_service:ci (debian 13.8)                                             │   debian   │        0        │    -    │
 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
-│ usr/local/lib/python3.13/site-packages/asgiref-3.13.0.dist-info/METADATA         │ python-pkg │        0        │    -    │
+│ usr/local/lib/python3.13/site-packages/asgiref-3.14.0.dist-info/METADATA         │ python-pkg │        0        │    -    │
 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
 │ usr/local/lib/python3.13/site-packages/attrs-26.1.0.dist-info/METADATA           │ python-pkg │        0        │    -    │
 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
@@ -1068,7 +1092,7 @@ Report Summary
 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
 │ colaba/workspace_service:ci (debian 13.8)                                        │   debian   │        0        │    -    │
 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
-│ usr/local/lib/python3.13/site-packages/asgiref-3.13.0.dist-info/METADATA         │ python-pkg │        0        │    -    │
+│ usr/local/lib/python3.13/site-packages/asgiref-3.14.0.dist-info/METADATA         │ python-pkg │        0        │    -    │
 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
 │ usr/local/lib/python3.13/site-packages/attrs-26.1.0.dist-info/METADATA           │ python-pkg │        0        │    -    │
 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
@@ -1189,7 +1213,7 @@ Report Summary
 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
 │ usr/local/lib/python3.13/site-packages/ujson-6.1.0.dist-info/METADATA            │ python-pkg │        0        │    -    │
 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
-│ usr/local/lib/python3.13/site-packages/urllib3-2.8.0.dist-info/METADATA          │ python-pkg │        0        │    -    │
+│ usr/local/lib/python3.13/site-packages/urllib3-2.8.1.dist-info/METADATA          │ python-pkg │        0        │    -    │
 ├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
 │ usr/local/lib/python3.13/site-packages/zope_interface-8.7.dist-info/METADATA     │ python-pkg │        0        │    -    │
 └──────────────────────────────────────────────────────────────────────────────────┴────────────┴─────────────────┴─────────┘
