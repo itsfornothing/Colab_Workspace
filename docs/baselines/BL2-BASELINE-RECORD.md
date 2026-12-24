@@ -1,90 +1,100 @@
-# Baseline 2 (BL2) — Baseline Record and Readiness Review
+# Baseline 2 (BL2) — Baseline Record
 
-**Project:** Colab Workspace — Collaborative Platform Built on Microservices  
+**Project:** Colab Workspace  
 **Repository:** https://github.com/itsfornothing/Colab_Workspace  
 **Course:** SWEG5103 — Software Configuration Management  
 **Baseline ID:** BL2  
-**Baseline version:** 1.0 (proposed)  
-**Record owner:** Firaol Tsegaye — Configuration Manager  
-**Record status:** Draft — NOT READY FOR TAGGING OR APPROVAL  
-**Review date:** 2026-12-21
+**Baseline version:** 1.0  
+**Prepared by:** Firaol Tsegaye — Configuration Manager  
+**Record date:** 2026-12-24  
+**Status:** Candidate — pending completion and approval
 
 ## 1. Purpose
 
-BL2 is intended to freeze the verified working prototype and the approved changes from CR-001, CR-002 and CR-003. This record is a readiness checklist, not evidence that BL2 has been created.
+Baseline 2 represents the working Colab Workspace prototype after implementation of the project's approved change requests. It establishes a controlled repository snapshot for the second project baseline.
 
-## 2. Baseline identification
+## 2. Baseline Identification
 
 | Field | Value |
 |---|---|
-| Proposed tag | `BL2` |
-| Tag object SHA | Not created |
-| Tagged commit SHA (40 characters) | **Not available — do not invent** |
-| Candidate branch | `main` |
-| Candidate main SHA at review | `b9f6fa56a80eb24577f42f598e64a194c1064c09` |
-| Approval status | Not approved |
-| Approval date | Not applicable |
+| Baseline name | Baseline 2 |
+| Proposed tag | `BL2` (existing tag pending disposition) |
+| Candidate branch | `main` (remote-tracking branch `origin/main`) |
+| Candidate commit | `a088fc30904b12fcb1e63c65d1919d039df6ee37` |
+| Existing `BL2` tag | Lightweight tag pointing to `492f5f42b5d411a5e79bc1b442bc6fe4fe456f3e` |
+| Existing `v1.1` tag | Lightweight tag pointing to `492f5f42b5d411a5e79bc1b442bc6fe4fe456f3e` |
+| Tag object SHA | Not applicable — existing tags are lightweight |
+| Baseline approval | Pending actual team approval |
+| Tag creation date | Existing tags point to a commit dated 2026-12-07 |
 
-The current `main` SHA is recorded only as a point-in-time repository reference. It is **not** declared to be the BL2 commit.
+The candidate commit `a088fc30904b12fcb1e63c65d1919d039df6ee37` is not yet declared the approved BL2 commit.
 
-## 3. Readiness checklist
+The existing `BL2` and `v1.1` tags both point to `492f5f42b5d411a5e79bc1b442bc6fe4fe456f3e`, the December 7 CI Register/SCMP documentation merge (PR #3). They do not point to the candidate commit and do not include the later change-request work. The existing `BL2` tag must not be silently moved; any correction requires team agreement and documentation of that decision.
 
-| Gate | Required evidence | Current observation | Status |
-|---|---|---|---|
-| CR-001 | Approved decision, merged implementation, peer review and test evidence | PR #9 remains open; frontend testing/reviewer verification pending | Not met |
-| CR-002 | Unique slug behavior implemented, migration/data impact addressed, tests pass | Model field exists but creation service does not generate slug | Not met |
-| CR-003 | Regression tests executed and reviewer evidence recorded | PR #10 merged with 13 workspace-service test methods; complete test-run evidence not established here | Partial |
-| CI Register | All baseline CIs and paths reconciled with repository | Register/tag contents have discrepancies requiring owner confirmation | Not met |
-| BL1 disposition | Team decision on existing BL1 mismatch and corrective baseline approach | BL1 review findings remain open | Not met |
-| Security | Relevant security findings resolved or formally accepted | Security scan report exists; release/security disposition not attached to this record | Not verified |
-| Release readiness | Release notes and Team Lead approval | No GitHub Releases found for v1.0 or v1.1 | Not met |
-| CCB approval | Explicit approval recorded for baseline scope | No BL2 approval evidence | Not met |
+## 3. Configuration Items
 
-## 4. Required configuration items
+The proposed baseline includes the following configuration item categories:
 
-Before tagging, verify the actual contents and versions of at least:
+- Software Configuration Management Plan (SCMP)
+- Configuration Item Register (CI Register)
+- Software Requirements Specification (SRS)
+- User interface mockups
+- Frontend application and authentication interface
+- Backend microservices and workspace functionality
+- Database models and migrations
+- Shared application components
+- Automated tests
+- Change Request Forms CR-001, CR-002 and CR-003
+- Change Log
+- Baseline records and release documentation
 
-- SCMP and CI Register
-- SRS and UI mockups
-- README and implementation status documentation
-- frontend web client
-- backend services
-- shared utilities
-- database models and migrations
-- gateway, Docker Compose and infrastructure configuration
-- automated tests and reviewer verification report
-- CR forms and Change Log
-- BL1 and BL2 baseline records
-- release notes for the target release
+The final CI list and versions must be reconciled with the CI Register.
 
-Use the current CI Register as the source of the CI IDs and owners, but reconcile path and status inaccuracies with the owners before approval.
+## 4. Change Request Status
 
-## 5. Required actions before BL2
-
-1. Obtain and record the CCB disposition for CR-001, CR-002 and CR-003.
-2. Complete CR-001 implementation, review and frontend/API verification.
-3. Implement CR-002 slug generation and collision handling; assess existing data and migrations; add tests.
-4. Obtain test execution output and reviewer sign-off for CR-003.
-5. Reconcile the CI Register against the actual repository and BL1 tagged tree.
-6. Resolve the BL1 approval/content discrepancy and document the Team Lead's decision.
-7. Complete the physical and functional configuration audit.
-8. Prepare release notes and obtain explicit Team Lead/CCB approval.
-9. Select the exact approved commit, record its full 40-character SHA, create the BL2 tag once, and verify the tag resolves to that commit.
-
-## 6. Approval record
-
-| Role | Name | Decision / signature |
+| CR | Description | Current status |
 |---|---|---|
-| Configuration Manager | Firaol Tsegaye | Pending |
-| Team Lead / CCB chair | Halid Mohammed | Pending |
-| Affected CI owners | Relevant owners | Pending |
+| CR-001 | Workspace creation validation and frontend improvements | Implementation merged through PR #9; verification evidence pending |
+| CR-002 | Unique workspace slug generation | Partially implemented; completion required |
+| CR-003 | Workspace API regression tests | Tests added through PR #10; test execution evidence pending |
+
+## 5. Baseline Verification
+
+The following repository evidence has been identified:
+
+- PR #9 merged and is included in `origin/main`, merge commit `feb8e5107134a76a27c7527b7d615e53b2d4934e`.
+- PR #10 merged and is included in `origin/main`, merge commit `3d78480115f4960b8154235bb26ab2b647a45298`.
+- PR #11 merged and is included in `origin/main`, merge commit `6bce712`.
+- BL1 exists as an annotated Git tag.
+- The `origin/main` branch contains the project's implementation and documentation.
+- Existing `BL2` and `v1.1` tags point to `492f5f42b5d411a5e79bc1b442bc6fe4fe456f3e`.
+
+Test results are not asserted as passing in this record; test execution evidence has not yet been recorded.
+
+Outstanding verification:
+
+- Complete CR-002 implementation and testing.
+- Obtain test execution and reviewer evidence for CR-003.
+- Obtain test execution and reviewer evidence for CR-001.
+- Verify the working prototype.
+- Reconcile the CI Register and baseline contents.
+- Complete the configuration audit.
+- Obtain baseline approval from the team.
+
+## 6. Approval Record
+
+| Responsibility | Name | Decision |
+|---|---|---|
+| Configuration Manager | Firaol Tsegaye | Prepared |
+| Team Lead | Halid Mohammed | Pending |
 | Reviewer / Test Engineer | Eyuel G/Selassie | Pending verification |
 
-**BL2 status: NOT READY. No BL2 tag has been created.**
+## 7. Baseline Status
 
-## 7. Evidence links
+BL2 is currently a candidate baseline. The proposed commit and configuration items have been identified, but the baseline must not be tagged as approved until the outstanding change implementation, verification and approval requirements are completed.
 
-- [Current main commit](https://github.com/itsfornothing/Colab_Workspace/commit/b9f6fa56a80eb24577f42f598e64a194c1064c09)
-- [PR #9 — frontend workspace implementation](https://github.com/itsfornothing/Colab_Workspace/pull/9)
-- [PR #10 — backend workspace verification](https://github.com/itsfornothing/Colab_Workspace/pull/10)
-- [BL1 record](./BL1-BASELINE-RECORD.md)
+The existing `BL2` tag remains at `492f5f42b5d411a5e79bc1b442bc6fe4fe456f3e` and has not been moved. Once the team agrees that it is an incorrectly placed baseline, the tag may be corrected and that decision documented.
+
+**Final BL2 tag:** Pending team decision  
+**Final approved commit SHA:** Pending team approval  
+**Approval date:** Pending
