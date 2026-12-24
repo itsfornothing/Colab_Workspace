@@ -1,35 +1,129 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
-import { Plus, Users } from 'lucide-react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Plus, Users, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
+import toast from 'react-hot-toast';
 import api from '@/lib/axiosClient';
 import { useWorkspaceStore } from '@/stores/workspaceStore';
 import { useAuth } from '@/hooks/useAuth';
 import Avatar from '@/components/ui/Avatar';
 import Button from '@/components/ui/Button';
 import Skeleton from '@/components/ui/Skeleton';
+import Modal from '@/components/ui/Modal';
+import Input from '@/components/ui/Input';
 
 export default function WorkspacePickerPage() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { user } = useAuth();
   const { setWorkspaces, setCurrentWorkspace } = useWorkspaceStore();
+  
+  // Modal state
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [workspaceName, setWorkspaceName] = useState('');
+  const [workspaceDescription, setWorkspaceDescription] = useState('');
+  const [validationError, setValidationError] = useState('');
 
-  const { data: workspaces = [], isLoading } = useQuery({
+  // Fetch workspaces
+  const { data: workspaces = [], isLoading, error: fetchError } = useQuery({
     queryKey: ['workspaces'],
     queryFn: async () => {
       const { data } = await api.get('/api/workspaces/list/');
       return data;
     },
+    retry: 2,
   });
 
   useEffect(() => {
     if (workspaces.length) setWorkspaces(workspaces);
   }, [workspaces, setWorkspaces]);
 
+  // Create workspace mutation
+  const createWorkspaceMutation = useMutation({
+    mutationFn: async (workspaceData) => {
+      const { data } = await api.post('/api/workspaces/', workspaceData);
+      return data;
+    },
+    onSuccess: (data) => {
+      toast.success('Workspace created successfully!');
+      queryClient.invalidateQueries(['workspaces']);
+      setIsCreateModalOpen(false);
+      setWorkspaceName('');
+      setWorkspaceDescription('');
+      setValidationError('');
+      
+      // Auto-switch to the new workspace
+      if (data.workspace && data.workspace.id) {
+        handleSelect(data.workspace);
+      }
+    },
+    onError: (err) => {
+      const errorMsg = err?.response?.data?.detail || 'Failed to create workspace';
+      setValidationError(errorMsg);
+      toast.error(errorMsg);
+    },
+  });
+
+  // Switch workspace mutation
+  const switchWorkspaceMutation = useMutation({
+    mutationFn: async (workspaceId) => {
+      const { data } = await api.post('/api/workspaces/switch/', { 
+        workspace_id: workspaceId 
+      });
+      return data;
+    },
+    onSuccess: (data, workspaceId) => {
+      toast.success('Switched workspace successfully!');
+    },
+    onError: (err) => {
+      const errorMsg = err?.response?.data?.detail || 'Failed to switch workspace';
+      toast.error(errorMsg);
+    },
+  });
+
   const handleSelect = (ws) => {
     setCurrentWorkspace(ws.id);
+    
+    // Call backend switch endpoint
+    switchWorkspaceMutation.mutate(ws.id);
+    
+    // Navigate to workspace
     navigate(`/w/${ws.id}/home`);
+  };
+
+  const handleCreateWorkspace = (e) => {
+    e.preventDefault();
+    
+    // Validation
+    if (!workspaceName.trim()) {
+      setValidationError('Workspace name is required');
+      return;
+    }
+    
+    if (workspaceName.length < 2) {
+      setValidationError('Workspace name must be at least 2 characters');
+      return;
+    }
+    
+    if (workspaceName.length > 100) {
+      setValidationError('Workspace name must be less than 100 characters');
+      return;
+    }
+    
+    setValidationError('');
+    
+    createWorkspaceMutation.mutate({
+      name: workspaceName.trim(),
+      description: workspaceDescription.trim(),
+    });
+  };
+
+  const openCreateModal = () => {
+    setIsCreateModalOpen(true);
+    setWorkspaceName('');
+    setWorkspaceDescription('');
+    setValidationError('');
   };
 
   return (
@@ -40,6 +134,20 @@ export default function WorkspacePickerPage() {
           <p className="text-[var(--color-text-hint)]">Select a workspace to continue</p>
         </div>
 
+        {/* Error state */}
+        {fetchError && (
+          <div className="mb-6 p-4 rounded-lg bg-danger/10 border border-danger/20 text-danger flex items-start gap-3">
+            <AlertCircle size={20} className="flex-shrink-0 mt-0.5" />
+            <div>
+              <p className="font-medium">Failed to load workspaces</p>
+              <p className="text-sm mt-1 opacity-90">
+                {fetchError?.response?.data?.detail || 'Please try again later'}
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* Loading state */}
         {isLoading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {[1, 2, 3].map((i) => (
@@ -47,49 +155,145 @@ export default function WorkspacePickerPage() {
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-            {workspaces.map((ws) => (
-              <button
-                key={ws.id}
-                onClick={() => handleSelect(ws)}
-                className="text-left p-5 bg-bg-elevated rounded-xl border border-[var(--color-border)] hover:border-primary hover:shadow-card transition-all group"
-              >
-                <div className="flex items-start gap-3">
-                  <Avatar name={ws.name} size="lg" />
-                  <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-[var(--color-text-heading)] group-hover:text-primary transition-colors truncate">
-                      {ws.name}
-                    </p>
-                    <div className="flex items-center gap-1 text-sm text-[var(--color-text-hint)] mt-1">
-                      <Users size={13} />
-                      <span>{ws.member_count} members</span>
+          <>
+            {/* Workspace list */}
+            {workspaces.length > 0 ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                {workspaces.map((ws) => (
+                  <button
+                    key={ws.id}
+                    onClick={() => handleSelect(ws)}
+                    disabled={switchWorkspaceMutation.isLoading}
+                    className="text-left p-5 bg-bg-elevated rounded-xl border border-[var(--color-border)] hover:border-primary hover:shadow-card transition-all group disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    <div className="flex items-start gap-3">
+                      <Avatar name={ws.name} size="lg" />
+                      <div className="flex-1 min-w-0">
+                        <p className="font-semibold text-[var(--color-text-heading)] group-hover:text-primary transition-colors truncate">
+                          {ws.name}
+                        </p>
+                        <div className="flex items-center gap-1 text-sm text-[var(--color-text-hint)] mt-1">
+                          <Users size={13} />
+                          <span>{ws.member_count || 0} members</span>
+                        </div>
+                        {ws.last_active && (
+                          <p className="text-xs text-[var(--color-text-hint)] mt-1">
+                            Active {formatDistanceToNow(new Date(ws.last_active), { addSuffix: true })}
+                          </p>
+                        )}
+                      </div>
+                      <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${
+                        ws.role === 'admin'
+                          ? 'bg-primary-light text-primary'
+                          : 'bg-bg-panel text-[var(--color-text-body)]'
+                      }`}>
+                        {ws.role || 'Member'}
+                      </span>
                     </div>
-                    {ws.last_active && (
-                      <p className="text-xs text-[var(--color-text-hint)] mt-1">
-                        Active {formatDistanceToNow(new Date(ws.last_active), { addSuffix: true })}
-                      </p>
-                    )}
-                  </div>
-                  <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${
-                    ws.role === 'admin'
-                      ? 'bg-primary-light text-primary'
-                      : 'bg-bg-panel text-[var(--color-text-body)]'
-                  }`}>
-                    {ws.role || 'Member'}
-                  </span>
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-12 mb-6">
+                <div className="w-16 h-16 bg-bg-elevated rounded-full flex items-center justify-center mx-auto mb-4">
+                  <Users size={32} className="text-[var(--color-text-hint)]" />
                 </div>
-              </button>
-            ))}
-          </div>
+                <h3 className="text-lg font-semibold text-[var(--color-text-heading)] mb-2">
+                  No workspaces yet
+                </h3>
+                <p className="text-[var(--color-text-hint)] mb-6">
+                  Create your first workspace to get started
+                </p>
+              </div>
+            )}
+          </>
         )}
 
+        {/* Create workspace button */}
         <div className="text-center">
-          <Button variant="secondary" className="gap-2">
+          <Button 
+            variant="secondary" 
+            className="gap-2"
+            onClick={openCreateModal}
+            disabled={isLoading}
+          >
             <Plus size={16} />
             Create new workspace
           </Button>
         </div>
       </div>
+
+      {/* Create Workspace Modal */}
+      <Modal
+        open={isCreateModalOpen}
+        onClose={() => {
+          if (!createWorkspaceMutation.isLoading) {
+            setIsCreateModalOpen(false);
+            setValidationError('');
+          }
+        }}
+        title="Create new workspace"
+      >
+        <form onSubmit={handleCreateWorkspace} className="space-y-4">
+          {/* Validation/Error message */}
+          {validationError && (
+            <div className="p-3 rounded-lg bg-danger/10 border border-danger/20 text-danger text-sm flex items-start gap-2">
+              <AlertCircle size={16} className="flex-shrink-0 mt-0.5" />
+              <span>{validationError}</span>
+            </div>
+          )}
+
+          {/* Workspace name */}
+          <Input
+            label="Workspace name"
+            type="text"
+            placeholder="e.g., Acme Corp, Marketing Team"
+            value={workspaceName}
+            onChange={(e) => {
+              setWorkspaceName(e.target.value);
+              setValidationError('');
+            }}
+            required
+            autoFocus
+            disabled={createWorkspaceMutation.isLoading}
+          />
+
+          {/* Workspace description */}
+          <div className="flex flex-col gap-1.5">
+            <label className="text-sm font-medium text-[var(--color-text-body)]">
+              Description (optional)
+            </label>
+            <textarea
+              placeholder="What is this workspace for?"
+              value={workspaceDescription}
+              onChange={(e) => setWorkspaceDescription(e.target.value)}
+              disabled={createWorkspaceMutation.isLoading}
+              rows={3}
+              className="w-full px-3.5 py-2.5 rounded-md text-[15px] bg-bg-elevated border border-[var(--color-border)] focus:border-[var(--color-border-focus)] focus:ring-2 focus:ring-primary/15 outline-none text-[var(--color-text-heading)] placeholder:text-[var(--color-text-hint)] resize-none"
+            />
+          </div>
+
+          {/* Action buttons */}
+          <div className="flex gap-3 pt-2">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => setIsCreateModalOpen(false)}
+              disabled={createWorkspaceMutation.isLoading}
+              className="flex-1"
+            >
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              loading={createWorkspaceMutation.isLoading}
+              className="flex-1"
+            >
+              Create workspace
+            </Button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }

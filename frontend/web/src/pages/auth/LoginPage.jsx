@@ -18,12 +18,34 @@ export default function LoginPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    
+    // Validation
+    if (!form.email.trim()) {
+      setError('Email is required');
+      return;
+    }
+    
+    if (!form.password) {
+      setError('Password is required');
+      return;
+    }
+    
+    if (!/\S+@\S+\.\S+/.test(form.email)) {
+      setError('Please enter a valid email address');
+      return;
+    }
+    
     setLoading(true);
     try {
       await login(form.email, form.password);
+      toast.success('Welcome back!');
       navigate('/workspaces');
     } catch (err) {
-      setError(err?.response?.data?.detail || 'Invalid email or password');
+      const errorMsg = err?.response?.data?.detail || 
+                       err?.response?.data?.message || 
+                       'Invalid email or password';
+      setError(errorMsg);
+      toast.error(errorMsg);
     } finally {
       setLoading(false);
     }
