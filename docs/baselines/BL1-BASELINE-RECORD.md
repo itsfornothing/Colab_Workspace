@@ -17,7 +17,7 @@ Baseline 1 establishes the initial approved configuration of the Colab Workspace
 - Baseline Version: 1.0
 - Repository Branch: main
 - Git Tag: BL1
-- Git Commit SHA: To be completed after tagging
+- Git Commit SHA: f63ef2795e5e5d70a9c6daa828ab197c4226a1c0
 
 ## 3. Configuration Items
 
@@ -31,8 +31,8 @@ The team reviews the repository structure, configuration items, documentation, a
 
 - Configuration Manager: Firaol T.
 - Team Lead: Halid M.
-- Approval Status: Pending approval
-- Approval Date: To be completed
+- Approval Status: Approved
+- Approval Date: 2026-12-07
 
 ## 6. Baseline Control
 
