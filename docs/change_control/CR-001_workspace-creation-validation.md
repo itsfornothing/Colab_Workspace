@@ -15,7 +15,7 @@
 
 Improve validation and error handling in the user-facing workspace creation flow so invalid or incomplete input is handled consistently and the user receives useful feedback.
 
-The current review associates this request with the workspace-creation work in PR #9. The PR description says it implements workspace creation and improves frontend validation/error handling. The PR is still open.
+The current review associates this request with the workspace-creation work in PR #9. The PR description says it implements workspace creation and improves frontend validation/error handling. The PR is merged; functional verification remains pending.
 
 ## 2. Reason for change
 
@@ -42,9 +42,11 @@ The workspace creation flow is one of the three demonstration functions identifi
 
 ## 5. Implementation and review evidence
 
-- Pull request: [#9 — Feature/frontend workspace implementation](https://github.com/itsfornothing/Colab_Workspace/pull/9)
+- **Pull Request:** [#9 — Feature/frontend workspace implementation](https://github.com/itsfornothing/Colab_Workspace/pull/9)
+- **PR Status:** Merged
+- **Merge Commit:** `feb8e5107134a76a27c7527b7d615e53b2d4934e`
+- **Implementation Status:** Code merged; functional verification remains pending.
 - PR head SHA: `9a814d117352077b24c4781add035436a389f73e`
-- PR state at record time: **Open**, not merged.
 - PR description states frontend testing and reviewer verification are pending.
 - Changed files include `frontend/web/src/pages/WorkspacePickerPage.jsx` and `frontend/web/src/pages/auth/LoginPage.jsx`. The PR file list does **not** include `Modal.jsx`; therefore no claim is made here that Modal.jsx was changed.
 - Reviewer/test evidence: pending.
