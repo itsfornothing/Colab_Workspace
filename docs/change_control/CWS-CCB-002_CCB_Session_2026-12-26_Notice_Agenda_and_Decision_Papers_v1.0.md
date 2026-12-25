@@ -7,13 +7,13 @@
 | **Deliverable** | Deliverable 4 – Change Control (CCB session record; companion to CWS-CCB-001) |
 | **Prepared and convened by** | Halid Mohammed (0616/15), Team Lead / Project Manager, Chair of the Change Control Board |
 | **Date of issue** | 25 December 2026 |
-| **Session** | **26 December 2026, 19:00 EAT (16:00 UTC)**, online; written positions may be recorded in GitHub issue #15 until 18:00 EAT on 26 December 2026 |
+| **Session** | **26 December 2026, 19:00 EAT (16:00 UTC)**, online; written positions may be recorded in GitHub issue #15 (https://github.com/itsfornothing/Colab_Workspace/issues/15) until 18:00 EAT on 26 December 2026 |
 | **Governing SCMP** | CWS-SCMP-001 v1.1 — Sections 2 (CCB), 4 (Branching), 5 (Change Control) |
 | **Distribution** | CCB: Firaol Tsegaye (CM), Ekram Tofik, Ekram Jemal, Eyuel G/Selassie; copy: Fikir Mekonen |
 | **Evidence snapshot** | `main` = `2b08c2d82d225c5a8a1d27457e035ff4bd243f45` (24 Dec 2026, 20:46 EAT); PR #13 head `c107c8403b9b69a9f061beb735f2fd7f506061ed`; PR #14 head `bb5c5f901e44590156c98ff64bf201018b104777`; branch-protection capture 25 Dec 2026, 12:48 UTC (15:48 EAT) |
 | **Status** | **Session convened; decisions NOT YET TAKEN.** Section 4 contains the Chair's proposed resolutions (decision papers); Section 5 is the minute template to be completed and signed at the session |
 
-> **Record note.** This document is the notice and decision papers for CCB Session No. 2. It does not record any decision as taken: the CCB had not met at the time of issue. When the session is held, Section 5 is completed and signed, and this document becomes the minutes. The written session record is GitHub issue #15 (`itsfornothing/Colab_Workspace`).
+> **Record note.** This document is the notice and decision papers for CCB Session No. 2. It does not record any decision as taken: the CCB had not met at the time of issue. When the session is held, Section 5 is completed and signed, and this document becomes the minutes. The written session record is GitHub issue #15 (`itsfornothing/Colab_Workspace`, https://github.com/itsfornothing/Colab_Workspace/issues/15). This document is filed in **PR #16** (https://github.com/itsfornothing/Colab_Workspace/pull/16, branch `docs/halid-d4-d7-records-25dec`). The notice and the PR/comment links were filed on issue #15 on 25 December 2026 at 16:11:56 EAT (https://github.com/itsfornothing/Colab_Workspace/issues/15#issuecomment-8067160846).
 
 ---
 
@@ -285,6 +285,7 @@
 
 - **Records:** CWS-CCB-001 (21 Dec 2026) and its 25 Dec addendum; CWS-COORD-001; CWS-BLR-001 and CWS-BLR-002 (with 25 Dec addenda); CWS-RRC-001 (with 25 Dec addendum); CWS-AUD-001 (with 25 Dec addendum); `coordination/2026-12-25_Coordination_Messages.md`.
 - **Repository evidence (captured 25 Dec 2026, 12:20–12:50 UTC):** GitHub API pull requests #3, #4, #5, #9, #10, #11, #12, #13 and #14 (authors, mergers, reviews, merge commits, timestamps); check runs for `bb5c5f9` (23 runs: 14 success, 8 failure, 1 skipped) and `2b08c2d` (19 runs: 11 success, 8 failure); tags `BL1`, `BL2`, `v1.0`, `v1.1` (types and targets); releases (0); deployments (0); branch protection for `main` (`GET /branches/main/protection`, 25 Dec 12:48 UTC).
+- **Filing and notices (25 Dec 2026, 13:05–13:12 UTC / 16:05–16:12 EAT):** PR #16 (7 records, docs-only; requested reviewers Eyuel763 and fira195); GitHub issue #15 "CCB Session No. 2 — 26 December 2026, 19:00 EAT — notice, agenda and decision papers" (opened 15:59:36 EAT) and follow-up comment 8067160846 (16:11:56 EAT); the five coordination comments under CWS-COORD-001 (16:11:30–16:11:51 EAT, URLs in CWS-COORD-001 Appendix A).
 - **Files:** `security-reports/trivy.txt` at `a088fc3`; `.github/workflows/sast.yml`; `.github/workflows/ci.yml`; the six `services/*/requirements.txt`; `gateway/DockerFile`; `docs/change_control/CHANGE-LOG.md` and the CR forms; `docs/baselines/BL1-BASELINE-RECORD.md` and `BL2-BASELINE-RECORD.md`; PR #13 documents (`docs/audit/`); PR #14 diff and test file; PyPI release data (Django 5.2.20, djangorestframework 3.18.2, msgpack 1.2.3, PyJWT 2.14.0; `psycopg-binary` 3.2.3 = no cp314 wheels, first 3.2.x with cp314 = 3.2.10, 3.2.13 ships cp314 wheels).
 
 *Issued on 25 December 2026 by Halid Mohammed (0616/15), Team Lead / PM, Chair of the Change Control Board. Evidence timestamps converted from UTC to EAT (UTC+3).*

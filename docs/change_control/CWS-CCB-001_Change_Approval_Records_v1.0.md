@@ -224,7 +224,7 @@ The Team Lead reviews this register at each CCB session and before each baseline
 | 25 Dec 11:35 | PR #13 opened by the Reviewer (`docs/d7-configuration-audit`, `c107c84`, 5 files +285, 0 reviews): preliminary PCA/FCA, conclusion **HOLD**, findings AUD-001..AUD-016 | F-19 |
 | 25 Dec 13:40 | PR #14 opened by Ekram Tofik (`fix/cr-001-workspace-picker-validation`, `bb5c5f9`, 2 files +408/−64): fixes the three CR-001 defects and adds 13 Jest tests; open, requested reviewer Eyuel763 | CWS-COORD-001 §4 |
 | 25 Dec 15:44 | Repository owner enables branch protection on `main`: six `test (...)` Django CI checks required (strict), 1 approving review (stale reviews dismissed), conversation resolution, force-push/deletion blocked, `enforce_admins: true`, no bypass list. CI consequence: the `Commit scan report` job's direct push to `main` will be rejected — A-14 | GitHub API; CWS-COORD-001 §2.2, §7; CWS-CCB-002 Paper 7 |
-| 25 Dec | Team Lead issues CWS-COORD-001 and sends the five coordination messages as GitHub comments (PRs #14, #11, #12, #13, #5); CCB Session No. 2 convened for 26 Dec 19:00 EAT — notice, agenda and decision papers CWS-CCB-002, GitHub issue #15 | CWS-COORD-001; CWS-CCB-002; `coordination/2026-12-25_Coordination_Messages.md` |
+| 25 Dec | Team Lead issues CWS-COORD-001 and sends the five coordination messages as GitHub comments (PRs #14, #11, #12, #13, #5; 16:11:30–16:11:51 EAT); CCB Session No. 2 convened for 26 Dec 19:00 EAT — notice, agenda and decision papers CWS-CCB-002, GitHub issue #15 (follow-up comment with PR/comment links at 16:11:56 EAT); the seven records filed in PR #16 at 16:05:47 EAT | CWS-COORD-001; CWS-CCB-002; PR #16; `coordination/2026-12-25_Coordination_Messages.md` §6 |
 
 ### B. CR status at 25 December 2026
 
@@ -264,7 +264,7 @@ New unresolved items raised after 21 December are tracked as findings F-20 to F-
 
 ### E. Next CCB session — agenda (target 26 December 2026)
 
-> **Session convened:** **CCB Session No. 2, 26 December 2026, 19:00 EAT (16:00 UTC)**, online; written positions on GitHub issue #15 by 18:00 EAT. Notice, Chair's decision papers (proposed resolutions, not yet adopted) and the minute template: **CWS-CCB-002** (`docs/change_control/CWS-CCB-002_CCB_Session_2026-12-26_Notice_Agenda_and_Decision_Papers_v1.0.md`).
+> **Session convened:** **CCB Session No. 2, 26 December 2026, 19:00 EAT (16:00 UTC)**, online; written positions on GitHub issue #15 (https://github.com/itsfornothing/Colab_Workspace/issues/15) by 18:00 EAT. Notice, Chair's decision papers (proposed resolutions, not yet adopted) and the minute template: **CWS-CCB-002** (`docs/change_control/CWS-CCB-002_CCB_Session_2026-12-26_Notice_Agenda_and_Decision_Papers_v1.0.md`), filed with this record in PR #16. No decision of Session No. 2 is recorded as taken in this addendum.
 
 1. Confirm transfer of the 21 Dec decisions into `CHANGE-LOG.md` and the CR forms (O-7).
 2. Security decision F-14: review Ekram Jemal's remediation plan and record the CCB decision (U-07), including the motion to open CR-004.
