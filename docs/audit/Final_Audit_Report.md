@@ -44,10 +44,12 @@ This report summarizes the Physical Configuration Audit (PCA) and Functional Con
 - **Root Static Tests (`tests/`):** `2 / 2` passed in `test_bug_condition_exploration.py` and `11 / 11` passed in `test_preservation_properties.py` when run directly in Python 3.14 on Dec 25, 2026 (covering `update-ip.sh` and `collaboration_service` only).
 - **Workspace Service Backend (`PR #10` / `605dff1`):**
   - Static review confirms hardened input validation on `create_workspace`, UUID/membership checks on `switch_workspace`, multi-member cache invalidation, `WorkspaceSerializer` / `MembershipSerializer` remote `user_id` fixes, and 13 new test methods in `services/workspace_service/app/tests.py`.
-  - **Runtime execution pending (`AUD-005`):** Django is not installed in the local Windows Python environment and the Docker daemon was stopped during this audit, so runtime test-pass logs still must be captured.
-  - **Open CR & SRS gaps (`AUD-003`, `AUD-010`):** `CR-002` (unique slug generation in `create_workspace_service()`) is not implemented; `WorkspaceSerializer` omits `role` (`FR-WS-002`); `services/user_service/` test files remain empty (`0` tests).
+  - **Runtime execution verified (`CR-003`):** All **13 / 13 tests PASS** (`0.182s`) inside `python:3.13-slim` using `workspace_service.test_settings`. Service-to-service E2E calls (`user_service` + `workspace_service` + Postgres 16 + Redis 7) also succeeded (`register` `201`, `login` `200`, `list` `200`, `create` `201`, `switch` `200`).
+  - **Open CR, gateway & SRS gaps (`AUD-003`, `AUD-010`, `AUD-015`):** `CR-002` (unique slug generation in `create_workspace_service()`) is not implemented (`slug: None` confirmed live); `WorkspaceSerializer` omits `role` (`FR-WS-002`); `services/user_service/` test files remain empty (`0` tests); and the real nginx gateway (`gateway/conf.d/api.conf` `location = /auth`) returns **HTTP `500`** on protected routes due to `Host: auth_service` failing Django `DisallowedHost`.
 - **Web Frontend (`PR #9` / `feb8e51`):**
-  - Login validation (`LoginPage.jsx`) and the create-workspace modal (`WorkspacePickerPage.jsx` + `Modal.jsx`) are implemented, **but React Query v5 compatibility bugs (`AUD-004`) exist** (`invalidateQueries(['workspaces'])` instead of `{ queryKey: ['workspaces'] }`, and `mutation.isLoading` instead of `mutation.isPending`), plus an untrimmed vs. trimmed name length mismatch (`2..100` vs. `1..255`).
+  - **Jest suite:** **15 / 15 suites, 319 / 319 tests PASS** (`49.71s`), covering WebRTC/calls only (`0` tests for `LoginPage.jsx` or `WorkspacePickerPage.jsx`).
+  - **Live UI blocked on boot (`AUD-014`):** Navigating to `http://localhost:5173/login` fails with a Vite HTTP `500` error overlay (`docs/audit/screenshots/fca_vite_boot_blocker.png`) because leftover CRA `src/App.js` shadows `src/App.jsx` and `src/hooks/useAuth.js` contains JSX in a `.js` file.
+  - **React Query v5 bugs (`AUD-004`):** `WorkspacePickerPage.jsx` also uses removed React Query v4 APIs (`invalidateQueries(['workspaces'])`, `mutation.isLoading` instead of `isPending`) and untrimmed vs. trimmed name length validation (`2..100` vs. `1..255`).
 - **Security Posture (`security-reports/trivy.txt` @ `a088fc3`):**
   - **52 total vulnerabilities** (**7 CRITICAL**, **45 HIGH**) across 7 images, including `PyJWT 2.13.0` (`CVE-2026-102268` CRITICAL) in `user_service` and `Django 5.2.17` (`CVE-2026-132092` CRITICAL) across all 6 backend services (`AUD-011`).
 
@@ -57,17 +59,17 @@ This report summarizes the Physical Configuration Audit (PCA) and Functional Con
 
 | Severity | Open | Closed / Superseded | Key Blocking IDs |
 |---|---|---|---|
-| **Critical** | 5 | 0 | `AUD-001`, `AUD-002`, `AUD-003`, `AUD-004`, `AUD-005` |
-| **Major** | 6 | 0 | `AUD-006`, `AUD-007`, `AUD-008`, `AUD-009`, `AUD-010`, `AUD-011` |
+| **Critical** | 7 | 0 | `AUD-001`, `AUD-002`, `AUD-003`, `AUD-004`, `AUD-005`, `AUD-014`, `AUD-015` |
+| **Major** | 7 | 0 | `AUD-006`, `AUD-007`, `AUD-008`, `AUD-009`, `AUD-010`, `AUD-011`, `AUD-016` |
 | **Minor** | 1 | 0 | `AUD-012` |
 | **Resolved Pre-BL2** | 0 | 1 | `AUD-013` |
 
 ### Required Gates Before Final Audit Approval
 1. **Halid & Firaol:** Record CCB disposition for `BL1`, record formal CCB approvals for `CR-001`–`CR-003`, and reconcile CI IDs in `CHANGE-LOG.md` & `CWS-CIR-001`.
-2. **Ekram Jemal:** Implement unique slug generation + tests (`CR-002`), address `initial_seed_data.json` (`CWS-DAT-002`), and resolve or obtain CCB waiver for Trivy `CRITICAL` CVEs.
-3. **Ekram Tofik:** Fix React Query v5 calls (`isPending`, `{ queryKey: ['workspaces'] }`) and validation alignment in `WorkspacePickerPage.jsx` (`CR-001`).
+2. **Ekram Jemal:** Implement unique slug generation + tests (`CR-002`), fix `gateway/conf.d/api.conf` `location = /auth` (`Host` header `500` bug, `AUD-015`), address `initial_seed_data.json` (`CWS-DAT-002`), and resolve or obtain CCB waiver for Trivy `CRITICAL` CVEs.
+3. **Ekram Tofik:** Resolve Vite boot blockers (`App.js` shadowing `App.jsx`, JSX in `useAuth.js`, port/API URL config — `AUD-014`) and fix React Query v5 calls (`isPending`, `{ queryKey: ['workspaces'] }`) & validation alignment in `WorkspacePickerPage.jsx` (`CR-001` / `AUD-004`).
 4. **Fikir:** Reconcile & merge release documentation (`v1.0`, `v1.1`) and publish GitHub Releases after `BL2` verification.
-5. **Eyuel (Re-Audit):** Execute `workspace_service`, Jest, and live end-to-end UI tests (login, listing, workspace creation), capture screenshots in `docs/audit/screenshots/`, verify `AUD-001`–`AUD-012` closure, and issue the **Final Approved Audit Conclusion**.
+5. **Eyuel (Re-Audit):** Re-run live end-to-end UI tests via the gateway once `AUD-014` and `AUD-015` are fixed, capture passing screenshots in `docs/audit/screenshots/`, verify `AUD-001`–`AUD-016` closure, and issue the **Final Approved Audit Conclusion**.
 
 ---
 

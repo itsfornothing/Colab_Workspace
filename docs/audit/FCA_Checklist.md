@@ -54,7 +54,7 @@ Per Section 8 of `CWS-SCMP-001_v1.1.md` and Deliverable 7 requirements, this Fun
 |---|---|---|---|---|
 | `CR-001` | Workspace creation validation & error handling | PR #9 (`feb8e51` / `c2ea96f`) | **FAIL / INCOMPLETE** | React Query v5 `isLoading`/`invalidateQueries` bugs in `WorkspacePickerPage.jsx`; untrimmed vs trimmed validation mismatch; no Jest/live UI screenshot evidence; CCB approval pending. |
 | `CR-002` | Unique workspace slugs | PR #10 (`3d78480` / `605dff1`) | **FAIL / INCOMPLETE** | Slug generation & collision handling not implemented in `create_workspace_service()`; no migration assessment or slug tests; CCB approval pending. |
-| `CR-003` | Workspace API regression tests | PR #10 (`3d78480` / `605dff1`) | **PARTIAL / PENDING EXECUTION** | 13 Django test methods added in `services/workspace_service/app/tests.py`, but could not be executed locally (no Django installed in Windows Python & Docker Desktop stopped). `user_service` & `tests/` still lack auth/workspace coverage; CCB approval pending. |
+| `CR-003` | Workspace API regression tests | PR #10 (`3d78480` / `605dff1`) | **PARTIAL (Backend tests PASS; gaps remain)** | All 13 Django tests in `services/workspace_service/app/tests.py` executed and **PASSED** in `python:3.13-slim` (`0.182s`). `user_service` & root `tests/` still lack auth/workspace coverage; CCB approval pending. |
 
 ---
 
@@ -64,9 +64,20 @@ Per Section 8 of `CWS-SCMP-001_v1.1.md` and Deliverable 7 requirements, this Fun
 |---|---|---|---|
 | `tests/test_bug_condition_exploration.py` | Executed directly in Python 3.14 (Dec 25, 2026) | **2 / 2 PASS** | Static tests for `update-ip.sh` and `collaboration_service` `list_documents_view` only. |
 | `tests/test_preservation_properties.py` | Executed directly in Python 3.14 (Dec 25, 2026) | **11 / 11 PASS** | Static preservation tests for `update-ip.sh` and `collaboration_service` only. |
-| `services/workspace_service/app/tests.py` | Not executed locally (`django` absent, Docker daemon stopped) | **NOT RUN (0 / 13 verified at runtime)** | 13 test methods present in code; requires Django/Docker test run evidence. |
+| `services/workspace_service/app/tests.py` | Executed in Docker `python:3.13-slim` (`--settings=workspace_service.test_settings -v 2`) | **13 / 13 PASS** (`0.182s`) | Covers `401` auth checks, workspace creation & `400` validation, active/member listing, cache invalidation, switching (`200`/`400`/`403`/`404`), and serializer IDs. |
 | `services/user_service/*/tests.py` | Code inspection | **0 tests** | Empty Django boilerplate (`TestCase` stub only). |
-| `frontend/web/` Jest suite | Not executed (`node_modules` absent) | **NOT RUN** | Requires `npm install` + `npm test` execution evidence. |
+| `frontend/web/` Jest suite | Executed `npm --prefix frontend/web test -- --watchAll=false` | **15 / 15 suites, 319 / 319 PASS** (`49.71s`) | Covers WebRTC & calls UI/E2E (`src/lib/webrtc/`, `src/components/calls/`, `src/__tests__/e2e/`); **0 tests** cover `LoginPage.jsx` or `WorkspacePickerPage.jsx`. |
+
+---
+
+## 4.5 Live End-to-End API & Browser Verification (Phase 3 — Dec 25, 2026)
+
+| Check ID | Target / Endpoint | Test Action | Observed Result |
+|---|---|---|---|
+| `LIVE-GW-01` | Real Nginx Gateway (`https://localhost`) | `GET /health`, `POST /api/auth/register/`, `POST /api/auth/login/` | `/health` → `200`, register → `201`, login → `200` (`access`, `refresh`, `user`). |
+| `LIVE-GW-02` | Real Nginx Gateway (`https://localhost`) | `GET /api/workspaces/list/` (protected via `auth_request /auth`) | **FAIL — HTTP `500 Internal Server Error`**. `gateway/conf.d/api.conf` `location = /auth` omits `proxy_params`, sending `Host: auth_service` (underscore violates RFC 1034/1035), causing Django `DisallowedHost` `400` in `user_service` (`AUD-015`). |
+| `LIVE-API-01` | Service-to-service (`http://localhost:8081` → `user_service` + `workspace_service` + Postgres 16 + Redis 7) | Unauthenticated list, invalid login, blank workspace name, create workspace, list, switch | Unauth → `401`; bad password → `401`; blank name → `400`; create valid → `201`; list → `200` (`count=1`); switch → `200`. **Confirmed live:** `slug` is `None` (`AUD-003`) and `role` key is absent (`AUD-010`). |
+| `LIVE-UI-01` | Web UI (`http://localhost:5173/login`) | Browser navigation to `/login` | **BLOCKED ON BOOT — Vite HTTP `500` overlay**. `frontend/web/src/main.jsx` (`import App from './App'`) resolves to leftover CRA `src/App.js` (containing JSX) instead of `src/App.jsx`, and `src/hooks/useAuth.js` also contains JSX in a `.js` file (`AUD-014`). |
 
 ---
 
@@ -82,11 +93,12 @@ Per Section 8 of `CWS-SCMP-001_v1.1.md` and Deliverable 7 requirements, this Fun
 
 ---
 
-## 6. Functional Testing Screenshot Log *(To Be Populated During Live Docker/Browser Run)*
+## 6. Functional Testing Screenshot Log
 
-| Screenshot ID | Scenario (`TESTING_CHECKLIST.md` / SRS) | Expected Evidence File | Status |
+| Screenshot ID | Scenario (`TESTING_CHECKLIST.md` / SRS) | Evidence File | Status |
 |---|---|---|---|
-| `FCA-IMG-01` | Login validation & successful JWT login (`LoginPage.jsx`) | `docs/audit/screenshots/fca_login_flow.png` | **Pending live stack run** |
-| `FCA-IMG-02` | Workspace listing (`WorkspacePickerPage.jsx`) | `docs/audit/screenshots/fca_workspace_list.png` | **Pending live stack run** |
-| `FCA-IMG-03` | Create workspace modal & validation (`CR-001`) | `docs/audit/screenshots/fca_create_workspace.png` | **Pending CR-001 fix & live run** |
-| `FCA-IMG-04` | Automated test run output (`workspace_service` + `tests/`) | `docs/audit/screenshots/fca_test_run.png` | **Pending Docker/venv test run** |
+| `FCA-IMG-00` | Vite boot blocker at `http://localhost:5173/login` (`App.js` JSX compile error) | `docs/audit/screenshots/fca_vite_boot_blocker.png` | **Captured (FAIL evidence — `AUD-014`)** |
+| `FCA-IMG-01` | Login validation & successful JWT login (`LoginPage.jsx`) | `docs/audit/screenshots/fca_login_flow.png` | **Blocked by `AUD-014`** *(Re-run after frontend fix)* |
+| `FCA-IMG-02` | Workspace listing (`WorkspacePickerPage.jsx`) | `docs/audit/screenshots/fca_workspace_list.png` | **Blocked by `AUD-014`** *(Re-run after frontend fix)* |
+| `FCA-IMG-03` | Create workspace modal & validation (`CR-001`) | `docs/audit/screenshots/fca_create_workspace.png` | **Blocked by `AUD-014` & `AUD-004`** *(Re-run after frontend fix)* |
+| `FCA-IMG-04` | Automated test execution (`workspace_service` `13/13`, Jest `319/319`, root `13/13`) | Logs recorded in §4 above | **Executed & Verified** |
