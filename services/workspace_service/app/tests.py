@@ -92,10 +92,12 @@ class WorkspaceAPITests(TestCase):
         self.assertEqual(resp.data["message"], "Workspace created.")
         ws_data = resp.data["workspace"]
         self.assertEqual(ws_data["name"], "Engineering")
+        self.assertEqual(ws_data["slug"], "engineering")
         self.assertEqual(ws_data["description"], "Core team")
         self.assertEqual(ws_data["member_count"], 1)
 
         ws = Workspace.objects.get(id=ws_data["id"])
+        self.assertEqual(ws.slug, "engineering")
         self.assertEqual(ws.owner, self.user)
         self.assertTrue(
             Membership.objects.filter(user=self.user, workspace=ws, role="owner").exists()
@@ -104,6 +106,30 @@ class WorkspaceAPITests(TestCase):
         self.assertTrue(
             ChannelMembership.objects.filter(user=self.user, channel=general).exists()
         )
+
+    def test_create_workspace_unique_slug_collision(self):
+        client = self._auth_client()
+        r1 = client.post("/api/workspaces/", {"name": "Engineering"}, format="json")
+        r2 = client.post("/api/workspaces/", {"name": "Engineering"}, format="json")
+        r3 = client.post("/api/workspaces/", {"name": "Engineering"}, format="json")
+
+        self.assertEqual(r1.status_code, 201)
+        self.assertEqual(r2.status_code, 201)
+        self.assertEqual(r3.status_code, 201)
+
+        self.assertEqual(r1.data["workspace"]["slug"], "engineering")
+        self.assertEqual(r2.data["workspace"]["slug"], "engineering-2")
+        self.assertEqual(r3.data["workspace"]["slug"], "engineering-3")
+
+    def test_create_workspace_slug_fallback_for_symbols(self):
+        client = self._auth_client()
+        r1 = client.post("/api/workspaces/", {"name": "!!!"}, format="json")
+        r2 = client.post("/api/workspaces/", {"name": "@@@"}, format="json")
+
+        self.assertEqual(r1.status_code, 201)
+        self.assertEqual(r2.status_code, 201)
+        self.assertEqual(r1.data["workspace"]["slug"], "workspace")
+        self.assertEqual(r2.data["workspace"]["slug"], "workspace-2")
 
     def test_create_workspace_validation_errors(self):
         client = self._auth_client()

@@ -4,6 +4,7 @@ from django.core.mail import send_mail
 from django.utils import timezone
 from datetime import timedelta
 from django.conf import settings
+from django.utils.text import slugify
 from asgiref.sync import async_to_sync
 from channels.layers import get_channel_layer
  
@@ -20,10 +21,25 @@ logger = logging.getLogger(__name__)
 # Workspace                                                           #
 # ------------------------------------------------------------------ #
  
+def _generate_unique_slug(name: str) -> str:
+    """Generate a URL-safe unique slug for a Workspace within max_length=255."""
+    max_len = Workspace._meta.get_field("slug").max_length
+    base = slugify(name) or "workspace"
+    base = base[:max_len]
+    slug = base
+    counter = 2
+    while Workspace.objects.filter(slug=slug).exists():
+        suffix = f"-{counter}"
+        slug = f"{base[: max_len - len(suffix)]}{suffix}"
+        counter += 1
+    return slug
+
+
 def create_workspace_service(user, name: str, description: str = "") -> Workspace:
     with transaction.atomic():
+        slug = _generate_unique_slug(name)
         workspace = Workspace.objects.create(
-            name=name, description=description, owner=user
+            name=name, slug=slug, description=description, owner=user
         )
         Membership.objects.create(user=user, workspace=workspace, role="owner")
         # Auto-create a #general channel
