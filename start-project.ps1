@@ -66,7 +66,7 @@ Write-Host ""
 Write-Host "Step 2: Checking if ports are available..." -ForegroundColor Yellow
 Write-Host ""
 
-$ports = @(5173, 8000, 8001, 8002, 8003, 8004, 8005, 8081, 6379, 9200)
+$ports = @(5173, 80, 443, 8000, 8001, 8002, 8003, 8004, 8005, 6379, 9200)
 $portsInUse = @()
 
 foreach ($port in $ports) {
@@ -100,7 +100,7 @@ if (Test-Path $frontendEnvPath) {
     Write-Host "✓ Frontend .env file exists" -ForegroundColor Green
 } else {
     Write-Host "⚠ Creating frontend .env file..." -ForegroundColor Yellow
-    $envContent = "VITE_API_URL=http://localhost:8000"
+    $envContent = "VITE_API_URL=http://localhost"
     Set-Content -Path $frontendEnvPath -Value $envContent
     Write-Host "✓ Frontend .env file created" -ForegroundColor Green
 }
@@ -186,7 +186,7 @@ Write-Host "  Chat Service:          http://localhost:8002" -ForegroundColor Whi
 Write-Host "  Collaboration Service: http://localhost:8003" -ForegroundColor White
 Write-Host "  Media Service:         http://localhost:8004" -ForegroundColor White
 Write-Host "  Notification Service:  http://localhost:8005" -ForegroundColor White
-Write-Host "  Gateway:               http://localhost:8081" -ForegroundColor White
+Write-Host "  Gateway:               http://localhost (HTTPS: https://localhost)" -ForegroundColor White
 Write-Host ""
 
 Write-Host "Next Steps:" -ForegroundColor Yellow
