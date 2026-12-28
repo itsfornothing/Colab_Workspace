@@ -89,8 +89,8 @@ jobs:
     name: Trivy image scan (${{ matrix.service }})
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       security-events: write
-      contents: write
     strategy:
       fail-fast: false
       matrix:
@@ -160,14 +160,13 @@ jobs:
           path: report-${{ matrix.service }}.txt
 
   trivy-report:
-    name: Commit scan report
+    name: Publish scan report
     if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
     needs: trivy
     steps:
-      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           path: reports
@@ -185,14 +184,19 @@ jobs:
           if [ ! -s security-reports/trivy.txt ]; then
             echo "No HIGH/CRITICAL findings in any image." > security-reports/trivy.txt
           fi
-      - name: Commit report
+      - name: Upload combined report
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-scan-report
+          path: security-reports/trivy.txt
+          if-no-files-found: error
+          retention-days: 90
+      - name: Write job summary
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add security-reports/trivy.txt
-          if git diff --cached --quiet; then
-            echo "No report changes to commit."
-          else
-            git commit -m "chore(security): update Trivy scan report"
-            git push
-          fi
+          {
+            echo "### Trivy scan report (HIGH / CRITICAL)"
+            echo ""
+            echo "The combined report is attached to this workflow run as the artifact \`trivy-scan-report\` (retention: 90 days)."
+            echo ""
+            echo "No commit is pushed to \`main\`: branch protection blocks direct pushes, so the report is published as an artifact (A-14)."
+          } >> "$GITHUB_STEP_SUMMARY"
