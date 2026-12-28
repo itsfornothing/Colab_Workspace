@@ -6,7 +6,7 @@
 **Baseline ID:** BL1  
 **Baseline version:** 1.0  
 **Record owner:** Firaol Tsegaye — Configuration Manager  
-**Record status:** Review required; approval is not established by the available evidence.
+**Record status:** Approval WITHHELD; reconciliation with the tag inventory and current `main` recorded 2026-12-28.
 
 ## 1. Baseline identification
 
@@ -17,10 +17,12 @@
 | Tag object SHA | `158c6506601dadf2e88929b08af70ab558f327b5` |
 | Tagged commit SHA (40 characters) | `f63ef2795e5e5d70a9c6daa828ab197c4226a1c0` |
 | Tag message | `Baseline 1 - Initial approved configuration baseline` |
-| Tagger metadata | `Ekram-ekiti`, dated 2026-12-07T19:55:35Z |
+| Tagger metadata | `Ekram-ekiti <ekru6482@gmail.com>`, dated 2026-12-07T19:55:35Z (UTC) |
 | Signature verification | Unsigned; GitHub reports `verified: false` |
 | Repository branch at current review | `main` |
 | Review date | 2026-12-21 |
+| Current `main` at reconciliation | `32e828d3c09d54ff004ff48564d2f35599567290` |
+| Reconciliation date | 2026-12-28 |
 
 The tag is already published. **Do not move, delete, or recreate BL1.** Any correction must use a new, separately named baseline/tag after the team agrees on the corrective procedure.
 
@@ -56,7 +58,7 @@ The CI Register submitted for Deliverable 2 describes BL1 as an initial document
 | Team Lead / CCB chair | Halid Mohammed | Pending confirmation |
 | Affected CI owners | Relevant owners | Pending confirmation |
 
-**BL1 approval status: NOT CONFIRMED / WITHHELD pending reconciliation.**  
+**BL1 approval status: WITHHELD.** The tag was created by the Frontend Developer rather than the Configuration Manager and is missing planned BL1 CIs.  
 No approval date or signature is fabricated in this record.
 
 ## 5. Baseline control
@@ -104,3 +106,22 @@ No changes have been made to the existing BL1 tag. Formal approval status remain
 - [BL1 tag](https://github.com/itsfornothing/Colab_Workspace/releases/tag/BL1)
 - [Tagged commit](https://github.com/itsfornothing/Colab_Workspace/commit/f63ef2795e5e5d70a9c6daa828ab197c4226a1c0)
 - [Current BL1 record](https://github.com/itsfornothing/Colab_Workspace/blob/main/docs/baselines/BL1-BASELINE-RECORD.md)
+
+## 8. Tag Inventory and reconciliation — 2026-12-28
+
+### Verified tag inventory
+
+| Tag | Tag type | Tag object SHA | Target commit SHA | Tagger / commit author and timestamp | Approval status and notes |
+|---|---|---|---|---|---|
+| `BL1` | Annotated | `158c6506601dadf2e88929b08af70ab558f327b5` | `f63ef2795e5e5d70a9c6daa828ab197c4226a1c0` | Tagger: `Ekram-ekiti <ekru6482@gmail.com>`, 2026-12-07 19:55:35 UTC, unsigned | **Approval WITHHELD** — created by Frontend Developer rather than the Configuration Manager; missing planned BL1 CIs |
+| `BL2` | Lightweight | Not applicable | `492f5f42b5d411a5e79bc1b442bc6fe4fe456f3e` | Commit author: `Firaol`, 2026-12-07 20:21:54 UTC | **NOT APPROVED** — 0/10 gate criteria closed; premature tag |
+| `v1.0` | Lightweight | Not applicable | `f026484e46d28c9daa13144bc5a6741b66929b6b` | Commit author: `Halid Mohamed`, 2026-05-02 08:35:22 UTC | Not approved; GitHub Releases: **0 published** |
+| `v1.1` | Lightweight | Not applicable | `492f5f42b5d411a5e79bc1b442bc6fe4fe456f3e` | Same commit as `BL2`; commit author `Firaol`, 2026-12-07 20:21:54 UTC | Not approved; GitHub Releases: **0 published** |
+
+### Current repository state
+
+- `main` and `origin/main` verified at `32e828d3c09d54ff004ff48564d2f35599567290` (merge of PR #20, 2026-12-28).
+- Earlier merges on 2026-12-28 included PR #14 (`381654d2ae00ebc8d416e24e64104eeea85465a3`) and PR #17 (`4bdc9bf0e835ba7e8a922c3ec9aac448d64c2ccc`).
+- CCB Session No. 2 minute recorded no quorum and no decisions adopted.
+
+**No tags were moved or deleted; formal CCB authorization is required for Paper 3 tag disposition.**
