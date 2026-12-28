@@ -1,12 +1,12 @@
 # Colab Workspace — Change Log
 
 **Document ID:** CWS-DOC-004 (as assigned in the CI Register)  
-**Version:** 1.1  
+**Version:** 1.2  
 **Owner:** Firaol Tsegaye — Configuration Manager  
-**Last updated:** 2026-12-28  
-**Status:** Under review; updated with verified repository facts as of 2026-12-28. CCB decisions of 21 December 2026 (CWS-CCB-001) remain on record; CCB Session No. 2 minute recorded no quorum and no decisions adopted.
+**Last updated:** 2026-12-29  
+**Status:** Under review; updated with verified repository facts as of 2026-12-29. CCB decisions of 21 December 2026 (CWS-CCB-001) remain on record; CCB Session No. 2 minute recorded no quorum and no decisions adopted.
 
-This log records the current evidence-backed status of CR-001 through CR-003. A merged pull request is implementation evidence, not by itself proof of CCB approval or functional acceptance. No CR is marked CLOSED in this update.
+This log records the current evidence-backed status of CR-001 through CR-005. A merged pull request is implementation evidence, not by itself proof of CCB approval or functional acceptance. No CR is marked CLOSED in this update.
 
 ## 1. Change request status — as of 2026-12-28
 
@@ -15,6 +15,7 @@ This log records the current evidence-backed status of CR-001 through CR-003. A 
 | CR-001 | Workspace creation validation and user-facing error handling | CWS-SRC-002, CWS-SRC-004, CWS-SRC-005, CWS-SRC-006, CWS-SRC-001, CWS-TST-001 | PR #9 merge `feb8e5107134a76a27c7527b7d615e53b2d4934e`; PR #14 formal APPROVED by `Eyuel763` (review 6515487652), merged into `main` at `381654d2ae00ebc8d416e24e64104eeea85465a3` (2026-12-28) | CWS-CCB-001 (21 Dec 2026): Approved with conditions | Fix merged into `main` via PR #14; post-merge verification pending; CR-001 remains **OPEN** pending post-merge verification and CCB closure | **OPEN** | Complete post-merge verification and CCB closure; record remaining condition dispositions |
 | CR-002 | Generate unique workspace slugs | CWS-SRC-001, CWS-DB-001, CWS-TST-001 | PR #10 merge `3d78480115f4960b8154235bb26ab2b647a45298` (partial); PR #18 open with changes requested, not merged | CWS-CCB-001 (21 Dec 2026): Approved with conditions — rework | Partial; unique slug generation is not merged on `main` (PR #18 open with changes requested) | **OPEN** | Resolve PR #18 requested changes; complete slug generation/collision handling/tests, review and CCB closure |
 | CR-003 | Workspace API regression tests | CWS-TST-001, CWS-SRC-001, CWS-DB-001 | PR #10 merge `3d78480115f4960b8154235bb26ab2b647a45298` (13 workspace-service tests); PR #14 merge `381654d2ae00ebc8d416e24e64104eeea85465a3` (frontend picker tests); auth tests in `services/user_service/` (`accounts/tests.py`, `app/tests.py`) remain placeholders | CWS-CCB-001 (21 Dec 2026): Approved — partial delivery accepted | Partial; authentication tests in `services/user_service/` are still placeholders and remaining regression coverage is incomplete | **OPEN** | Implement authentication tests in `services/user_service/`, complete regression coverage and evidence, CCB closure |
+| CR-005 | SRS API contract correction — FR-WS-001 and FR-WS-002 | CWS-REQ-001 | `docs/change_control/CR-005_srs-api-contract-correction.md` | **Pending CCB approval** | **Pending CCB approval** — no edit made to SRS until CCB decision is recorded | **OPEN** | Obtain CCB approval; then update SRS v1.0 → v1.1 and raise implementation PR |
 
 ## 2. Merged pull request entries — as of 2026-12-28
 
