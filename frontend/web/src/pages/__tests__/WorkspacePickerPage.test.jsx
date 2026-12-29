@@ -409,7 +409,8 @@ describe('WorkspacePickerPage', () => {
     const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries');
 
     const nameInput = await openCreateModal();
-    fireEvent.change(screen.getByPlaceholderText('e.g., Acme Corp, Marketing Team'), {
+    expect(nameInput).toHaveAccessibleName('Workspace name');
+    fireEvent.change(nameInput, {
       target: { value: 'New Workspace' },
     });
     fireEvent.click(screen.getByRole('button', { name: /^Create workspace$/i }));

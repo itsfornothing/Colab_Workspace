@@ -1,6 +1,6 @@
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Plus, Hash, Video, UserPlus, FileText, AlertCircle } from 'lucide-react';
+import { Hash, Video, UserPlus, FileText, AlertCircle } from 'lucide-react';
 import { format } from 'date-fns';
 import api from '@/lib/axiosClient';
 import { getApiErrorMessage } from '@/lib/apiError';

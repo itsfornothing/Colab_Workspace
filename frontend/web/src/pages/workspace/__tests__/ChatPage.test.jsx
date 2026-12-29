@@ -26,7 +26,7 @@ jest.mock('@/hooks/useWebSocket', () => ({
 
 jest.mock('@/lib/wsUrls', () => ({
   chatChannelWsPath: (channelId) => `/ws/chat/${channelId}/`,
-  resolveRuntimeWsUrl: (path) => `ws://example.test${path}`,
+  resolveRuntimeWsUrl: (path) => `wss://example.test${path}`,
 }));
 
 jest.mock('@/components/chat/MessageList', () => ({
