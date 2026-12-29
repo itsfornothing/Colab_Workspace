@@ -17,27 +17,30 @@ export default function LoginPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (loading) return;
     setError('');
-    
+
+    const email = form.email.trim();
+
     // Validation
-    if (!form.email.trim()) {
+    if (!email) {
       setError('Email is required');
       return;
     }
-    
+
     if (!form.password) {
       setError('Password is required');
       return;
     }
-    
-    if (!/\S+@\S+\.\S+/.test(form.email)) {
+
+    if (!/\S+@\S+\.\S+/.test(email)) {
       setError('Please enter a valid email address');
       return;
     }
-    
+
     setLoading(true);
     try {
-      await login(form.email, form.password);
+      await login(email, form.password);
       toast.success('Welcome back!');
       navigate('/workspaces');
     } catch (err) {
@@ -92,20 +95,25 @@ export default function LoginPage() {
             <p className="text-sm text-[var(--color-text-hint)] mb-6">Sign in to your workspace</p>
 
             {error && (
-              <div className="mb-4 p-3 rounded-lg bg-danger/10 border border-danger/20 text-danger text-sm">
+              <div role="alert" className="mb-4 p-3 rounded-lg bg-danger/10 border border-danger/20 text-danger text-sm">
                 {error}
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} noValidate className="space-y-4">
               <Input
                 label="Email address"
+                aria-label="Email address"
                 type="email"
                 placeholder="you@company.com"
                 value={form.email}
-                onChange={(e) => setForm({ ...form, email: e.target.value })}
+                onChange={(e) => {
+                  setForm({ ...form, email: e.target.value });
+                  if (error) setError('');
+                }}
                 required
                 autoComplete="email"
+                disabled={loading}
               />
 
               <div className="flex flex-col gap-1.5">
@@ -116,16 +124,21 @@ export default function LoginPage() {
                     type={showPw ? 'text' : 'password'}
                     placeholder="••••••••"
                     value={form.password}
-                    onChange={(e) => setForm({ ...form, password: e.target.value })}
+                    onChange={(e) => {
+                      setForm({ ...form, password: e.target.value });
+                      if (error) setError('');
+                    }}
                     required
                     autoComplete="current-password"
+                    disabled={loading}
                     className="w-full h-11 px-3.5 pr-10 rounded-md text-[15px] bg-bg-elevated border border-[var(--color-border)] focus:border-[var(--color-border-focus)] focus:ring-2 focus:ring-primary/15 outline-none text-[var(--color-text-heading)] placeholder:text-[var(--color-text-hint)]"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPw(!showPw)}
+                    disabled={loading}
                     aria-label={showPw ? 'Hide password' : 'Show password'}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--color-text-hint)] hover:text-[var(--color-text-body)]"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--color-text-hint)] hover:text-[var(--color-text-body)] disabled:opacity-50"
                   >
                     {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
                   </button>
