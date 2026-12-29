@@ -1,6 +1,7 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import toast from 'react-hot-toast';
 import api from '@/lib/axiosClient';
 import { useChatStore } from '@/stores/chatStore';
 import { useWorkspaceStore } from '@/stores/workspaceStore';
@@ -30,9 +31,14 @@ jest.mock('@/lib/wsUrls', () => ({
 
 jest.mock('@/components/chat/MessageList', () => ({
   __esModule: true,
-  default: ({ messages }) => (
+  default: ({ messages, onDelete }) => (
     <div data-testid="message-list">
-      {messages.length === 0 ? 'No messages yet' : messages.map((m) => m.content).join(',')}
+      {messages.length === 0 ? 'No messages yet' : messages.map((m) => (
+        <div key={m.id}>
+          <span>{m.content}</span>
+          <button type="button" onClick={() => onDelete(m.id)}>Delete {m.content}</button>
+        </div>
+      ))}
     </div>
   ),
 }));
@@ -95,11 +101,12 @@ describe('ChatPage', () => {
     renderPage();
 
     expect(await screen.findByText('Failed to load messages')).toBeInTheDocument();
-    expect(screen.getByRole('alert')).toBeInTheDocument();
+    expect(screen.getAllByRole('alert').length).toBeGreaterThanOrEqual(1);
     expect(screen.queryByTestId('message-list')).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'general' })).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    const messagesAlert = screen.getByText('Failed to load messages').closest('[role="alert"]');
+    fireEvent.click(within(messagesAlert).getByRole('button', { name: 'Retry' }));
 
     await screen.findByText('Failed to load messages');
     expect(api.get.mock.calls.filter(([url]) => url.includes('/messages/')).length).toBeGreaterThanOrEqual(2);
@@ -115,5 +122,49 @@ describe('ChatPage', () => {
 
     expect(await screen.findByTestId('message-list')).toHaveTextContent('No messages yet');
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  test('shows a visible retryable alert instead of silently ignoring channel-detail failures', async () => {
+    api.get.mockImplementation((url) => {
+      if (url.includes('/messages/')) return Promise.resolve({ data: [] });
+      return Promise.reject({ response: { data: { detail: 'Channel details unavailable.' } } });
+    });
+
+    renderPage();
+
+    expect(await screen.findByText(/Failed to load channel details: Channel details unavailable\./)).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+    expect(screen.getByTestId('message-list')).toHaveTextContent('No messages yet');
+
+    api.get.mockImplementation((url) => {
+      if (url.includes('/messages/')) return Promise.resolve({ data: [] });
+      return Promise.resolve({ data: { name: 'general' } });
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+
+    await waitFor(() => {
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    });
+  });
+
+  test('surfaces the API error message when message deletion fails', async () => {
+    api.get.mockImplementation((url) => {
+      if (url.includes('/messages/')) {
+        return Promise.resolve({ data: [{ id: 'm-1', content: 'Hello' }] });
+      }
+      return Promise.resolve({ data: { name: 'general' } });
+    });
+    api.delete.mockRejectedValueOnce({
+      response: { data: { detail: 'Delete is not supported.' } },
+    });
+
+    renderPage();
+    await screen.findByText('Hello');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Hello' }));
+
+    await waitFor(() => {
+      expect(toast.error).toHaveBeenCalledWith('Delete is not supported.');
+    });
   });
 });

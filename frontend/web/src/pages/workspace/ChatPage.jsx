@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Hash, Plus, Search, Lock, AlertCircle } from 'lucide-react';
 import { clsx } from 'clsx';
 import api from '@/lib/axiosClient';
+import { getApiErrorMessage } from '@/lib/apiError';
 import { useAuth } from '@/hooks/useAuth';
 import { useWebSocket } from '@/hooks/useWebSocket';
 import { chatChannelWsPath, resolveRuntimeWsUrl } from '@/lib/wsUrls';
@@ -93,7 +94,12 @@ function ChannelChat({ channelId, workspaceId }) {
   });
 
   // Channel info
-  const { data: channel } = useQuery({
+  const {
+    data: channel,
+    isError: channelError,
+    error: channelQueryError,
+    refetch: refetchChannel,
+  } = useQuery({
     queryKey: ['channel', channelId],
     queryFn: async () => {
       const { data } = await api.get(`/api/chat/channels/${channelId}/`);
@@ -155,8 +161,8 @@ function ChannelChat({ channelId, workspaceId }) {
     try {
       await api.delete(`/api/chat/messages/${messageId}/`);
       softDeleteMessage(channelId, { message_id: messageId });
-    } catch {
-      toast.error('Failed to delete message');
+    } catch (err) {
+      toast.error(getApiErrorMessage(err, 'Failed to delete message'));
     }
   };
 
@@ -175,6 +181,22 @@ function ChannelChat({ channelId, workspaceId }) {
           <span className={clsx('w-2 h-2 rounded-full', isConnected ? 'bg-success' : 'bg-warning')} title={isConnected ? 'Connected' : 'Reconnecting…'} />
         </div>
       </div>
+
+      {channelError && (
+        <div
+          className="px-4 py-2 bg-danger/10 border-b border-danger/20 text-danger flex items-center justify-between gap-2 text-xs"
+          role="alert"
+        >
+          <span>Failed to load channel details: {getApiErrorMessage(channelQueryError, 'Please try again.')}</span>
+          <button
+            type="button"
+            onClick={() => refetchChannel()}
+            className="font-medium underline hover:no-underline shrink-0"
+          >
+            Retry
+          </button>
+        </div>
+      )}
 
       {messagesError ? (
         <div className="flex-1 flex items-center justify-center p-6 text-[var(--color-text-hint)]" role="alert">

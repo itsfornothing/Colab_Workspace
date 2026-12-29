@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation } from '@tanstack/react-query';
-import { ArrowLeft, Save, Users } from 'lucide-react';
+import { ArrowLeft, AlertCircle } from 'lucide-react';
 import api from '@/lib/axiosClient';
+import { getApiErrorMessage } from '@/lib/apiError';
 import { useAuth } from '@/hooks/useAuth';
 import DocEditor from '@/components/docs/DocEditor';
 import Button from '@/components/ui/Button';
@@ -16,7 +17,13 @@ export default function DocumentEditorPage() {
   const [title, setTitle] = useState('');
   const [titleEditing, setTitleEditing] = useState(false);
 
-  const { data: doc, isLoading } = useQuery({
+  const {
+    data: doc,
+    isLoading,
+    isError: docError,
+    error: docQueryError,
+    refetch: refetchDoc,
+  } = useQuery({
     queryKey: ['doc', docId],
     queryFn: async () => {
       const { data } = await api.get(`/api/docs/${docId}/`);
@@ -29,7 +36,7 @@ export default function DocumentEditorPage() {
   const updateTitle = useMutation({
     mutationFn: (t) => api.patch(`/api/docs/${docId}/`, { title: t }),
     onSuccess: () => toast.success('Title updated'),
-    onError: () => toast.error('Failed to update title'),
+    onError: (err) => toast.error(getApiErrorMessage(err, 'Failed to update title')),
   });
 
   if (isLoading) {
@@ -38,6 +45,23 @@ export default function DocumentEditorPage() {
         <Skeleton className="h-8 w-64" />
         <Skeleton className="h-4 w-full" />
         <Skeleton className="h-4 w-3/4" />
+      </div>
+    );
+  }
+
+  if (docError) {
+    return (
+      <div className="p-8" role="alert">
+        <div className="max-w-xl mx-auto text-center text-[var(--color-text-hint)] bg-bg-elevated rounded-xl border border-[var(--color-border)] py-16 px-6">
+          <AlertCircle size={36} className="mx-auto mb-3 text-danger opacity-70" />
+          <p className="font-medium text-[var(--color-text-heading)]">Failed to load document</p>
+          <p className="text-sm mt-1">
+            {getApiErrorMessage(docQueryError, 'Please try again.')}
+          </p>
+          <Button variant="outline" size="sm" className="mt-4" onClick={() => refetchDoc()}>
+            Retry
+          </Button>
+        </div>
       </div>
     );
   }
