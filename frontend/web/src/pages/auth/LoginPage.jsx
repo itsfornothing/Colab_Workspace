@@ -41,9 +41,14 @@ export default function LoginPage() {
       toast.success('Welcome back!');
       navigate('/workspaces');
     } catch (err) {
-      const errorMsg = err?.response?.data?.detail || 
-                       err?.response?.data?.message || 
-                       'Invalid email or password';
+      const responseData = err?.response?.data;
+      const errorMsg =
+        responseData?.error ||
+        responseData?.detail ||
+        responseData?.message ||
+        (err?.response
+          ? 'Sign-in failed. Please try again.'
+          : 'Unable to reach the server. Please try again.');
       setError(errorMsg);
       toast.error(errorMsg);
     } finally {
@@ -104,9 +109,10 @@ export default function LoginPage() {
               />
 
               <div className="flex flex-col gap-1.5">
-                <label className="text-sm font-medium text-[var(--color-text-body)]">Password</label>
+                <label htmlFor="login-password" className="text-sm font-medium text-[var(--color-text-body)]">Password</label>
                 <div className="relative">
                   <input
+                    id="login-password"
                     type={showPw ? 'text' : 'password'}
                     placeholder="••••••••"
                     value={form.password}
@@ -118,6 +124,7 @@ export default function LoginPage() {
                   <button
                     type="button"
                     onClick={() => setShowPw(!showPw)}
+                    aria-label={showPw ? 'Hide password' : 'Show password'}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--color-text-hint)] hover:text-[var(--color-text-body)]"
                   >
                     {showPw ? <EyeOff size={16} /> : <Eye size={16} />}

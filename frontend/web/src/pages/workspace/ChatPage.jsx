@@ -1,19 +1,19 @@
 import { useState, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Hash, Plus, Search, Lock } from 'lucide-react';
+import { Hash, Plus, Search, Lock, AlertCircle } from 'lucide-react';
 import { clsx } from 'clsx';
 import api from '@/lib/axiosClient';
 import { useAuth } from '@/hooks/useAuth';
 import { useWebSocket } from '@/hooks/useWebSocket';
+import { chatChannelWsPath, resolveRuntimeWsUrl } from '@/lib/wsUrls';
 import { useChatStore } from '@/stores/chatStore';
 import { useWorkspaceStore } from '@/stores/workspaceStore';
 import MessageList from '@/components/chat/MessageList';
 import MessageInput from '@/components/chat/MessageInput';
+import Button from '@/components/ui/Button';
 import Skeleton from '@/components/ui/Skeleton';
 import toast from 'react-hot-toast';
-
-const WS_BASE = import.meta.env.VITE_WS_URL || 'ws://localhost:8000';
 
 // ── Channel list panel ────────────────────────────────────────────
 function ChannelListPanel({ channels, activeId, onSelect, workspaceId }) {
@@ -26,6 +26,7 @@ function ChannelListPanel({ channels, activeId, onSelect, workspaceId }) {
         <div className="relative">
           <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--color-text-hint)]" />
           <input
+            aria-label="Search channels"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search channels…"
@@ -71,12 +72,17 @@ function ChannelChat({ channelId, workspaceId }) {
   const { user } = useAuth();
   const qc = useQueryClient();
   const { messages, typingUsers, addMessage, editMessage, softDeleteMessage, updateReaction, setTypingUsers, setMessages } = useChatStore();
+  const { channels } = useWorkspaceStore();
 
   const channelMessages = messages[channelId] || [];
   const channelTyping = typingUsers[channelId] || [];
 
   // Load history
-  const { isLoading } = useQuery({
+  const {
+    isLoading,
+    isError: messagesError,
+    refetch: refetchMessages,
+  } = useQuery({
     queryKey: ['messages', channelId],
     queryFn: async () => {
       const { data } = await api.get(`/api/chat/channels/${channelId}/messages/`);
@@ -95,10 +101,11 @@ function ChannelChat({ channelId, workspaceId }) {
     },
     enabled: !!channelId,
   });
+  const channelName = channel?.name || channels.find((ch) => ch.id === channelId)?.name;
 
   // WebSocket
   const { send, isConnected } = useWebSocket({
-    url: `${WS_BASE}/ws/chat/${channelId}/`,
+    url: resolveRuntimeWsUrl(chatChannelWsPath(channelId)),
     onMessage: {
       message:        (d) => addMessage(channelId, d.message),
       message_edited: (d) => editMessage(channelId, d),
@@ -159,7 +166,7 @@ function ChannelChat({ channelId, workspaceId }) {
       <div className="flex items-center gap-3 px-4 h-14 border-b border-[var(--color-border)] shrink-0 bg-bg-base">
         <Hash size={18} className="text-[var(--color-text-hint)]" />
         <div>
-          <h2 className="font-semibold text-[var(--color-text-heading)] text-sm">{channel?.name || '…'}</h2>
+          <h2 className="font-semibold text-[var(--color-text-heading)] text-sm">{channelName || '…'}</h2>
           {channel?.description && (
             <p className="text-xs text-[var(--color-text-hint)] truncate max-w-xs">{channel.description}</p>
           )}
@@ -169,19 +176,32 @@ function ChannelChat({ channelId, workspaceId }) {
         </div>
       </div>
 
-      <MessageList
-        messages={channelMessages}
-        typingUsers={channelTyping}
-        isLoading={isLoading}
-        currentUserId={user?.id}
-        onDelete={handleDelete}
-        onReact={handleReact}
-      />
+      {messagesError ? (
+        <div className="flex-1 flex items-center justify-center p-6 text-[var(--color-text-hint)]" role="alert">
+          <div className="text-center">
+            <AlertCircle size={36} className="mx-auto mb-3 text-danger opacity-70" />
+            <p className="font-medium text-[var(--color-text-heading)]">Failed to load messages</p>
+            <p className="text-sm mt-1">The chat service may be unavailable. Please try again.</p>
+            <Button variant="outline" size="sm" className="mt-4" onClick={() => refetchMessages()}>
+              Retry
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <MessageList
+          messages={channelMessages}
+          typingUsers={channelTyping}
+          isLoading={isLoading}
+          currentUserId={user?.id}
+          onDelete={handleDelete}
+          onReact={handleReact}
+        />
+      )}
 
       <MessageInput
         onSend={handleSend}
         onTyping={handleTyping}
-        placeholder={channel ? `Message #${channel.name}` : 'Message…'}
+        placeholder={channelName ? `Message #${channelName}` : 'Message…'}
       />
     </div>
   );

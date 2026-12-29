@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import { ArrowLeft, Camera, Save, Moon, Sun, Monitor } from 'lucide-react';
 import api from '@/lib/axiosClient';
+import { getApiErrorMessage } from '@/lib/apiError';
 import { useAuth } from '@/hooks/useAuth';
 import { useUiStore } from '@/stores/uiStore';
 import Avatar from '@/components/ui/Avatar';
@@ -28,13 +29,17 @@ export default function ProfilePage() {
   const [confirmPassword, setConfirmPassword] = useState('');
 
   const profileMutation = useMutation({
-    mutationFn: () => api.patch('/api/auth/profile/', { full_name: fullName }),
-    onSuccess: ({ data }) => { setUser(data); toast.success('Profile updated'); },
-    onError: () => toast.error('Failed to update profile'),
+    mutationFn: async () => {
+      await api.patch('/api/auth/profile/', { full_name: fullName });
+      const { data } = await api.get('/api/auth/profile/');
+      return data;
+    },
+    onSuccess: (profile) => { setUser(profile); toast.success('Profile updated'); },
+    onError: (err) => toast.error(getApiErrorMessage(err, 'Failed to update profile')),
   });
 
   const passwordMutation = useMutation({
-    mutationFn: () => api.post('/api/auth/change-password/', {
+    mutationFn: () => api.post('/api/auth/password/change/', {
       current_password: currentPassword,
       new_password: newPassword,
     }),
@@ -42,18 +47,27 @@ export default function ProfilePage() {
       toast.success('Password changed');
       setCurrentPassword(''); setNewPassword(''); setConfirmPassword('');
     },
-    onError: () => toast.error('Failed to change password'),
+    onError: (err) => toast.error(getApiErrorMessage(err, 'Failed to change password')),
   });
 
   const avatarMutation = useMutation({
     mutationFn: async (file) => {
+      const previousAvatarUrl = user?.avatar_url || null;
       const fd = new FormData();
       fd.append('avatar', file);
-      const { data } = await api.patch('/api/auth/profile/', fd, { headers: { 'Content-Type': 'multipart/form-data' } });
-      return data;
+      await api.patch('/api/auth/profile/', fd, { headers: { 'Content-Type': 'multipart/form-data' } });
+      const { data: profile } = await api.get('/api/auth/profile/');
+      return { profile, previousAvatarUrl };
     },
-    onSuccess: (data) => { setUser(data); toast.success('Avatar updated'); },
-    onError: () => toast.error('Failed to upload avatar'),
+    onSuccess: ({ profile, previousAvatarUrl }) => {
+      setUser(profile);
+      if (profile?.avatar_url && profile.avatar_url !== previousAvatarUrl) {
+        toast.success('Avatar updated');
+      } else {
+        toast.error('Avatar upload is not supported by the server.');
+      }
+    },
+    onError: (err) => toast.error(getApiErrorMessage(err, 'Failed to upload avatar')),
   });
 
   return (

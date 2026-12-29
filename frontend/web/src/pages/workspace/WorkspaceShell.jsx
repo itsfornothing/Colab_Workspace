@@ -11,15 +11,20 @@ import BottomTabBar from '@/components/layout/BottomTabBar';
 import NotificationPanel from '@/components/notifications/NotificationPanel';
 import CallNotification from '@/components/calls/CallNotification';
 import { useWebSocket } from '@/hooks/useWebSocket';
+import { useAuth } from '@/hooks/useAuth';
 import { useNotificationStore } from '@/stores/notificationStore';
 import { useCallLifecycle } from '@/hooks/useCallLifecycle';
 import { useCallStore } from '@/stores/callStore';
-
-const WS_BASE = import.meta.env.VITE_WS_URL || 'ws://localhost:8000';
+import {
+  callSignalingWsPath,
+  notificationWsPath,
+  resolveRuntimeWsUrl,
+} from '@/lib/wsUrls';
 
 export default function WorkspaceShell() {
   const { workspaceId } = useParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { setWorkspaces, setCurrentWorkspace, setChannels } = useWorkspaceStore();
   const { sidebarOpen, setSidebarOpen, notifPanelOpen } = useUiStore();
   const { prependNotification, setUnreadCount, incrementUnread } = useNotificationStore();
@@ -65,7 +70,7 @@ export default function WorkspaceShell() {
   // This persistent connection receives call invitations regardless of which
   // chat channel (if any) is currently open.
   const { send: callSend } = useWebSocket({
-    url: `${WS_BASE}/ws/calls/`,
+    url: resolveRuntimeWsUrl(callSignalingWsPath()),
     onMessage: {
       // Handlers are wired below via useCallLifecycle
       call_invite:  (data) => handleCallInvite(data),
@@ -89,7 +94,8 @@ export default function WorkspaceShell() {
 
   // ── Notifications WS ──────────────────────────────────────────────────
   useWebSocket({
-    url: `${WS_BASE}/ws/notifications/`,
+    url: user?.id ? resolveRuntimeWsUrl(notificationWsPath(user.id)) : '',
+    enabled: Boolean(user?.id),
     onMessage: {
       notification: (data) => {
         prependNotification(data);
@@ -146,7 +152,7 @@ export default function WorkspaceShell() {
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         {/* Mobile top bar */}
         <div className="lg:hidden flex items-center gap-3 px-4 h-14 border-b border-[var(--color-border)] bg-bg-elevated shrink-0">
-          <button onClick={() => setSidebarOpen(true)} className="p-1.5 rounded-md hover:bg-bg-panel">
+          <button onClick={() => setSidebarOpen(true)} aria-label="Open navigation menu" className="p-1.5 rounded-md hover:bg-bg-panel">
             <Menu size={20} />
           </button>
           <span className="font-semibold text-[var(--color-text-heading)]">Collab</span>

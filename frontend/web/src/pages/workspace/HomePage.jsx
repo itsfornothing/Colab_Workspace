@@ -1,12 +1,19 @@
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Plus, Hash, Video, UserPlus, FileText } from 'lucide-react';
+import { Plus, Hash, Video, UserPlus, FileText, AlertCircle } from 'lucide-react';
 import { format } from 'date-fns';
 import api from '@/lib/axiosClient';
+import { getApiErrorMessage } from '@/lib/apiError';
 import { useAuth } from '@/hooks/useAuth';
 import { useWorkspaceStore } from '@/stores/workspaceStore';
 import Button from '@/components/ui/Button';
 import Skeleton from '@/components/ui/Skeleton';
+
+export function normalizeActivityResponse(data) {
+  if (Array.isArray(data)) return data;
+  if (Array.isArray(data?.results)) return data.results;
+  return [];
+}
 
 export default function HomePage() {
   const { workspaceId } = useParams();
@@ -18,15 +25,26 @@ export default function HomePage() {
   const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
   const firstName = user?.full_name?.split(' ')[0] || user?.email?.split('@')[0] || 'there';
 
-  const { data: activity = [], isLoading: activityLoading } = useQuery({
+  const {
+    data: activity = [],
+    isLoading: activityLoading,
+    isError: activityError,
+    error: activityQueryError,
+    refetch: refetchActivity,
+  } = useQuery({
     queryKey: ['activity', workspaceId],
     queryFn: async () => {
       const { data } = await api.get('/api/notifications/?unread=true&limit=5');
-      return data;
+      return normalizeActivityResponse(data);
     },
   });
 
-  const { data: wsData } = useQuery({
+  const {
+    data: wsData,
+    isError: workspaceError,
+    error: workspaceQueryError,
+    refetch: refetchWorkspace,
+  } = useQuery({
     queryKey: ['workspace-detail', workspaceId],
     queryFn: async () => {
       const { data } = await api.get(`/api/workspaces/${workspaceId}/`);
@@ -84,6 +102,17 @@ export default function HomePage() {
                   </div>
                 </div>
               ))
+            ) : activityError ? (
+              <div className="p-8 text-center text-[var(--color-text-hint)]" role="alert">
+                <AlertCircle size={36} className="mx-auto mb-3 text-danger opacity-70" />
+                <p className="font-medium text-[var(--color-text-heading)]">Failed to load recent activity</p>
+                <p className="text-sm mt-1">
+                  {getApiErrorMessage(activityQueryError, 'Please try again.')}
+                </p>
+                <Button variant="outline" size="sm" className="mt-4" onClick={() => refetchActivity()}>
+                  Retry
+                </Button>
+              </div>
             ) : activity.length === 0 ? (
               <div className="p-8 text-center text-[var(--color-text-hint)]">
                 <p>No recent activity</p>
@@ -107,17 +136,39 @@ export default function HomePage() {
         {/* Workspace stats */}
         <div>
           <h2 className="text-h3 mb-4">Workspace</h2>
-          <div className="bg-bg-elevated rounded-xl border border-[var(--color-border)] p-4 space-y-3">
-            {[
-              { label: 'Members', value: wsData?.member_count ?? '—' },
-              { label: 'Channels', value: channels.length || '—' },
-              { label: 'Documents', value: wsData?.document_count ?? '—' },
-            ].map(({ label, value }) => (
-              <div key={label} className="flex items-center justify-between">
-                <span className="text-sm text-[var(--color-text-hint)]">{label}</span>
-                <span className="font-semibold text-[var(--color-text-heading)]">{value}</span>
+          <div className="bg-bg-elevated rounded-xl border border-[var(--color-border)] p-4">
+            {workspaceError ? (
+              <div className="text-center text-[var(--color-text-hint)]" role="alert">
+                <AlertCircle size={24} className="mx-auto mb-2 text-danger opacity-70" />
+                <p className="text-sm font-medium text-[var(--color-text-heading)]">
+                  Failed to load workspace details
+                </p>
+                <p className="text-xs mt-1">
+                  {getApiErrorMessage(workspaceQueryError, 'Please try again.')}
+                </p>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="mt-3"
+                  onClick={() => refetchWorkspace()}
+                >
+                  Retry
+                </Button>
               </div>
-            ))}
+            ) : (
+              <div className="space-y-3">
+                {[
+                  { label: 'Members', value: wsData?.member_count ?? '—' },
+                  { label: 'Channels', value: channels.length || '—' },
+                  { label: 'Documents', value: wsData?.document_count ?? '—' },
+                ].map(({ label, value }) => (
+                  <div key={label} className="flex items-center justify-between">
+                    <span className="text-sm text-[var(--color-text-hint)]">{label}</span>
+                    <span className="font-semibold text-[var(--color-text-heading)]">{value}</span>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Active channels */}

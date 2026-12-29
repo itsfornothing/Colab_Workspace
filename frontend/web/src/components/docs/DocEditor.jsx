@@ -7,14 +7,13 @@ import CollaborationCursor from '@tiptap/extension-collaboration-cursor';
 import * as Y from 'yjs';
 import { WebsocketProvider } from 'y-websocket';
 import { getTokens } from '@/lib/tokenStorage';
+import { documentYjsConfig } from '@/lib/wsUrls';
 import CollaboratorBar from './CollaboratorBar';
 import {
   Bold, Italic, Strikethrough, Code, Heading1, Heading2,
   List, ListOrdered, Quote, Minus, Undo, Redo
 } from 'lucide-react';
 import { clsx } from 'clsx';
-
-const WS_BASE = (import.meta.env.VITE_WS_URL || 'ws://localhost:8000').replace(/^http/, 'ws');
 
 function ToolbarBtn({ onClick, active, title, children }) {
   return (
@@ -56,8 +55,8 @@ export default function DocEditor({ docId, currentUser, readOnly = false }) {
     if (!docId || !editor) return;
 
     const { accessToken } = getTokens();
-    const wsUrl = `${WS_BASE}/ws/docs/${docId}/?token=${accessToken}`;
-    const wsProvider = new WebsocketProvider(wsUrl, `doc-${docId}`, ydoc);
+    const { serverUrl, roomname, params } = documentYjsConfig(docId, accessToken);
+    const wsProvider = new WebsocketProvider(serverUrl, roomname, ydoc, { params });
 
     wsProvider.awareness.on('change', () => {
       const states = Array.from(wsProvider.awareness.getStates().values());

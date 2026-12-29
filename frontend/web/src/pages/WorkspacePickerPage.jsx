@@ -5,6 +5,7 @@ import { Plus, Users, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import toast from 'react-hot-toast';
 import api from '@/lib/axiosClient';
+import { getApiErrorMessage } from '@/lib/apiError';
 import { useWorkspaceStore } from '@/stores/workspaceStore';
 import { useAuth } from '@/hooks/useAuth';
 import Avatar from '@/components/ui/Avatar';
@@ -12,6 +13,8 @@ import Button from '@/components/ui/Button';
 import Skeleton from '@/components/ui/Skeleton';
 import Modal from '@/components/ui/Modal';
 import Input from '@/components/ui/Input';
+
+const EMPTY_WORKSPACES = [];
 
 export default function WorkspacePickerPage() {
   const navigate = useNavigate();
@@ -26,7 +29,14 @@ export default function WorkspacePickerPage() {
   const [validationError, setValidationError] = useState('');
 
   // Fetch workspaces
-  const { data: workspaces = [], isLoading, error: fetchError } = useQuery({
+  const {
+    data: workspaces = EMPTY_WORKSPACES,
+    isLoading,
+    isError: workspacesError,
+    error: workspacesQueryError,
+    refetch: refetchWorkspaces,
+    isFetching: isRefetchingWorkspaces,
+  } = useQuery({
     queryKey: ['workspaces'],
     queryFn: async () => {
       const { data } = await api.get('/api/workspaces/list/');
@@ -36,7 +46,9 @@ export default function WorkspacePickerPage() {
   });
 
   useEffect(() => {
-    if (workspaces.length) setWorkspaces(workspaces);
+    if (workspaces !== EMPTY_WORKSPACES) {
+      setWorkspaces(workspaces);
+    }
   }, [workspaces, setWorkspaces]);
 
   // Create workspace mutation
@@ -47,7 +59,7 @@ export default function WorkspacePickerPage() {
     },
     onSuccess: (data) => {
       toast.success('Workspace created successfully!');
-      queryClient.invalidateQueries(['workspaces']);
+      queryClient.invalidateQueries({ queryKey: ['workspaces'] });
       setIsCreateModalOpen(false);
       setWorkspaceName('');
       setWorkspaceDescription('');
@@ -59,7 +71,7 @@ export default function WorkspacePickerPage() {
       }
     },
     onError: (err) => {
-      const errorMsg = err?.response?.data?.detail || 'Failed to create workspace';
+      const errorMsg = getApiErrorMessage(err, 'Failed to create workspace');
       setValidationError(errorMsg);
       toast.error(errorMsg);
     },
@@ -77,7 +89,7 @@ export default function WorkspacePickerPage() {
       toast.success('Switched workspace successfully!');
     },
     onError: (err) => {
-      const errorMsg = err?.response?.data?.detail || 'Failed to switch workspace';
+      const errorMsg = getApiErrorMessage(err, 'Failed to switch workspace');
       toast.error(errorMsg);
     },
   });
@@ -135,14 +147,26 @@ export default function WorkspacePickerPage() {
         </div>
 
         {/* Error state */}
-        {fetchError && (
-          <div className="mb-6 p-4 rounded-lg bg-danger/10 border border-danger/20 text-danger flex items-start gap-3">
+        {workspacesError && (
+          <div
+            className="mb-6 p-4 rounded-lg bg-danger/10 border border-danger/20 text-danger flex items-start gap-3"
+            role="alert"
+          >
             <AlertCircle size={20} className="flex-shrink-0 mt-0.5" />
             <div>
               <p className="font-medium">Failed to load workspaces</p>
               <p className="text-sm mt-1 opacity-90">
-                {fetchError?.response?.data?.detail || 'Please try again later'}
+                {getApiErrorMessage(workspacesQueryError, 'Please try again later')}
               </p>
+              <Button
+                variant="outline"
+                size="sm"
+                className="mt-3"
+                onClick={() => refetchWorkspaces()}
+                disabled={isRefetchingWorkspaces}
+              >
+                Retry
+              </Button>
             </div>
           </div>
         )}
@@ -154,7 +178,7 @@ export default function WorkspacePickerPage() {
               <Skeleton key={i} className="h-28 rounded-xl" />
             ))}
           </div>
-        ) : (
+        ) : workspacesError ? null : (
           <>
             {/* Workspace list */}
             {workspaces.length > 0 ? (
@@ -163,7 +187,7 @@ export default function WorkspacePickerPage() {
                   <button
                     key={ws.id}
                     onClick={() => handleSelect(ws)}
-                    disabled={switchWorkspaceMutation.isLoading}
+                    disabled={switchWorkspaceMutation.isPending}
                     className="text-left p-5 bg-bg-elevated rounded-xl border border-[var(--color-border)] hover:border-primary hover:shadow-card transition-all group disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <div className="flex items-start gap-3">
@@ -227,7 +251,7 @@ export default function WorkspacePickerPage() {
       <Modal
         open={isCreateModalOpen}
         onClose={() => {
-          if (!createWorkspaceMutation.isLoading) {
+          if (!createWorkspaceMutation.isPending) {
             setIsCreateModalOpen(false);
             setValidationError('');
           }
@@ -255,19 +279,23 @@ export default function WorkspacePickerPage() {
             }}
             required
             autoFocus
-            disabled={createWorkspaceMutation.isLoading}
+            disabled={createWorkspaceMutation.isPending}
           />
 
           {/* Workspace description */}
           <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-medium text-[var(--color-text-body)]">
+            <label
+              htmlFor="workspace-picker-description"
+              className="text-sm font-medium text-[var(--color-text-body)]"
+            >
               Description (optional)
             </label>
             <textarea
+              id="workspace-picker-description"
               placeholder="What is this workspace for?"
               value={workspaceDescription}
               onChange={(e) => setWorkspaceDescription(e.target.value)}
-              disabled={createWorkspaceMutation.isLoading}
+              disabled={createWorkspaceMutation.isPending}
               rows={3}
               className="w-full px-3.5 py-2.5 rounded-md text-[15px] bg-bg-elevated border border-[var(--color-border)] focus:border-[var(--color-border-focus)] focus:ring-2 focus:ring-primary/15 outline-none text-[var(--color-text-heading)] placeholder:text-[var(--color-text-hint)] resize-none"
             />
@@ -279,14 +307,14 @@ export default function WorkspacePickerPage() {
               type="button"
               variant="secondary"
               onClick={() => setIsCreateModalOpen(false)}
-              disabled={createWorkspaceMutation.isLoading}
+              disabled={createWorkspaceMutation.isPending}
               className="flex-1"
             >
               Cancel
             </Button>
             <Button
               type="submit"
-              loading={createWorkspaceMutation.isLoading}
+              loading={createWorkspaceMutation.isPending}
               className="flex-1"
             >
               Create workspace

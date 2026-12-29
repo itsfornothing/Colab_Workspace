@@ -41,6 +41,7 @@ jest.mock('lucide-react', () => ({
   Phone: () => <span data-testid="icon-phone" />,
   ChevronLeft: () => <span data-testid="icon-chevron-left" />,
   ChevronRight: () => <span data-testid="icon-chevron-right" />,
+  AlertCircle: () => <span data-testid="icon-alert-circle" />,
 }));
 
 // Mock Avatar component
@@ -260,6 +261,30 @@ describe('CallHistoryList', () => {
       expect(screen.getByText('No call history')).toBeInTheDocument();
       expect(screen.getByText('Your past calls will appear here')).toBeInTheDocument();
     });
+  });
+
+  test('shows a retryable error state instead of the empty state when call history fails', async () => {
+    api.get.mockRejectedValue(new Error('Request failed with status code 404'));
+
+    const queryClient = createQueryClient();
+    render(
+      <QueryClientProvider client={queryClient}>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<CallHistoryList />} />
+          </Routes>
+        </BrowserRouter>
+      </QueryClientProvider>
+    );
+
+    expect(await screen.findByText('Failed to load call history')).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+    expect(screen.queryByText('No call history')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+
+    await screen.findByText('Failed to load call history');
+    expect(api.get.mock.calls.length).toBeGreaterThanOrEqual(2);
   });
 
   /**

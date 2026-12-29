@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { FileText, Plus, Search, MoreHorizontal, Trash2, Edit2 } from 'lucide-react';
+import { FileText, Plus, Search, MoreHorizontal, Trash2, Edit2, AlertCircle } from 'lucide-react';
 import { format } from 'date-fns';
 import api from '@/lib/axiosClient';
 import Button from '@/components/ui/Button';
@@ -19,7 +19,7 @@ export default function DocumentsPage() {
   const [createOpen, setCreateOpen] = useState(false);
   const [newTitle, setNewTitle] = useState('');
 
-  const { data: docs = [], isLoading } = useQuery({
+  const { data: docs = [], isLoading, isError, refetch } = useQuery({
     queryKey: ['docs', workspaceId],
     queryFn: async () => {
       const { data } = await api.get(`/api/docs/?workspace=${workspaceId}`);
@@ -33,7 +33,7 @@ export default function DocumentsPage() {
       return data;
     },
     onSuccess: (doc) => {
-      qc.invalidateQueries(['docs', workspaceId]);
+      qc.invalidateQueries({ queryKey: ['docs', workspaceId] });
       setCreateOpen(false);
       setNewTitle('');
       navigate(`/w/${workspaceId}/docs/${doc.id}`);
@@ -43,11 +43,12 @@ export default function DocumentsPage() {
 
   const deleteMutation = useMutation({
     mutationFn: (id) => api.delete(`/api/docs/${id}/`),
-    onSuccess: () => qc.invalidateQueries(['docs', workspaceId]),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['docs', workspaceId] }),
     onError: () => toast.error('Failed to delete document'),
   });
 
   const filtered = docs.filter((d) => d.title.toLowerCase().includes(search.toLowerCase()));
+  const isFilteredEmpty = search.trim().length > 0 && docs.length > 0;
 
   return (
     <div className="max-w-4xl mx-auto p-6 lg:p-8">
@@ -63,6 +64,7 @@ export default function DocumentsPage() {
       <div className="relative mb-6">
         <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-text-hint)]" />
         <input
+          aria-label="Search documents"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search documents…"
@@ -75,11 +77,26 @@ export default function DocumentsPage() {
         <div className="space-y-3">
           {[1, 2, 3].map((i) => <Skeleton key={i} className="h-16 rounded-xl" />)}
         </div>
+      ) : isError ? (
+        <div className="text-center py-16 text-[var(--color-text-hint)]" role="alert">
+          <AlertCircle size={40} className="mx-auto mb-3 text-danger opacity-70" />
+          <p className="font-medium text-[var(--color-text-heading)]">Failed to load documents</p>
+          <p className="text-sm mt-1">The documents service may be unavailable. Please try again.</p>
+          <Button variant="outline" size="sm" className="mt-4" onClick={() => refetch()}>
+            Retry
+          </Button>
+        </div>
       ) : filtered.length === 0 ? (
         <div className="text-center py-16 text-[var(--color-text-hint)]">
           <FileText size={40} className="mx-auto mb-3 opacity-30" />
-          <p className="font-medium">No documents yet</p>
-          <p className="text-sm mt-1">Create your first document to get started</p>
+          <p className="font-medium">
+            {isFilteredEmpty ? 'No documents match your search' : 'No documents yet'}
+          </p>
+          <p className="text-sm mt-1">
+            {isFilteredEmpty
+              ? 'Try a different search term'
+              : 'Create your first document to get started'}
+          </p>
         </div>
       ) : (
         <div className="space-y-2">
@@ -102,6 +119,7 @@ export default function DocumentsPage() {
                 trigger={
                   <button
                     onClick={(e) => e.stopPropagation()}
+                    aria-label={`Actions for ${doc.title}`}
                     className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg hover:bg-bg-panel text-[var(--color-text-hint)]"
                   >
                     <MoreHorizontal size={16} />
