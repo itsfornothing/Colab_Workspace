@@ -230,7 +230,6 @@ class UserAuthAPITests(TestCase):
 
     def test_refresh_rotates_tokens_and_blacklists_previous_access(self):
         tokens = self._login()
-        old_access = tokens["access"]
         old_refresh = tokens["refresh"]
 
         resp = self.client.post("/api/auth/refresh/", {"refresh": old_refresh}, format="json")

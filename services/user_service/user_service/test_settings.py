@@ -3,9 +3,13 @@ import warnings
 from django.core.cache.backends.base import CacheKeyWarning
 from django.core.cache.backends.locmem import LocMemCache
 
-from .settings import *  # noqa: F401, F403
+from . import settings as base_settings
 
 warnings.filterwarnings("ignore", category=CacheKeyWarning)
+
+for _name in dir(base_settings):
+    if _name.isupper():
+        globals()[_name] = getattr(base_settings, _name)
 
 
 class LocMemCacheWithExpire(LocMemCache):
@@ -40,7 +44,7 @@ CHANNEL_LAYERS = {
 }
 
 SIMPLE_JWT = {
-    **SIMPLE_JWT,  # noqa: F405
+    **base_settings.SIMPLE_JWT,
     "SIGNING_KEY": "test-jwt-signing-key-user-service-verification-32b",
 }
 
