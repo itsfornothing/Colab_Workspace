@@ -400,3 +400,60 @@ All items below were read live from `itsfornothing/Colab_Workspace` on 27 Decemb
 | Branch protection | `GET /branches/main/protection` (27 Dec) | Unchanged: strict required contexts `test (chat_service)`, `test (collaboration_service)`, `test (media_service)`, `test (notification_service)`, `test (user_service)`, `test (workspace_service)`; 1 approving review, dismiss stale; conversation resolution; force pushes and deletions blocked; `enforce_admins: true`; no bypass list |
 | SAST workflow runs | `/actions/workflows/sast.yml/runs` | Latest push run on `main`: 51637341047, `2b08c2d`, created 2026-12-24T17:46:07Z (20:46:07 EAT), conclusion failure; its `Commit scan report` job succeeded (old workflow). No SAST push run on `main` since 24 Dec; no `trivy-scan-report` artifact |
 | Repository files on `main` | `git show origin/main:...`; tree listing | `CHANGE-LOG.md` last updated 21 Dec 2026; no `CR-004`; no `/releases/`; no `docs/audit/`; no `/src/SOURCE_MAP.md`; `services/user_service/accounts/tests.py` and `app/tests.py` = 3-line placeholders; `security-reports/trivy.txt` still at `a088fc3` (52 findings: 45 HIGH, 7 CRITICAL); `docs/CWS-CIR-001_v1.0.docx` unchanged (earlier register) |
+
+---
+
+## 11. Addendum — Gate Review No. 2 and status at 31 December 2026 (A-13)
+
+> Live capture 31 December 2026, 07:08–07:28 UTC (10:08–10:28 EAT) at `main` = `5c605e81cd93fe83d646d35320919f7fb6bf620a` (merge of PR #25, 07:18:59 UTC), after PR #24 (`04d19f9746c02c9c425197ff5684055541ee9746`, 06:22:53 UTC). Local evidence archive: `evidence/2026-12-31_github/`. This section supersedes the 27 Dec checkpoint status; §7 and §10 are retained as history.
+
+### 11.1 Events since the 27 December checkpoint
+
+| Date (UTC) | Event | Result |
+|---|---|---|
+| 28 Dec 07:55–13:21 | PRs #14, #17, #20, #21, #23, #22 merged after branch updates / approvals (details in CWS-BLR-002 addendum §3; README §2.2) | `main` moved `2b08c2d` → `01bbef62`; PR #16 closed as superseded by #20 |
+| 28 Dec 08:17 | `fira195` posted written positions on CCB Session No. 2 Papers 1–7 (issue #15 comment 8144005602) | Late written positions only; Session No. 2 minute stands (no quorum, no decisions) |
+| 28 Dec 13:25 | Chair acknowledgement (issue #15 comment 8151744936) | Minute stands; no CR-004; Gate Review No. 2 is a readiness review |
+| 28 Dec 18:46–19:01 | `Eyuel763` posted seven retrospective review notes: PRs #3 (8160669986), #4 (8160878855), #5 (8160915420), #9 (8160956239), #10 (8161000631), #11 (8161033090), and PR #12 (8161047618, posted on PR #11) | Late single-reviewer notes; defects/follow-ups recorded (AUD-004, AUD-005, AUD-010, AUD-012, AUD-014, AUD-015); two-reviewer requirement of Paper 5 not met |
+| 31 Dec 06:22:53 | **PR #24 merged** `04d19f97` (author Eyuel763; approved by fira195 06:22:31 UTC, review 6571040122) | `user_service` auth/profile tests (3 files +479/−3; 18 test methods) on `main`; CR-003 E1 automated-test part satisfied |
+| 31 Dec 07:16–07:18 | PR #25 branch updated onto `04d19f97` (`21e02e4` → `adaf3a06`); Halid approved `adaf3a06` (review 6571520067); **PR #25 merged** `5c605e81` at 07:18:59 UTC | Frontend gateway/auth routing, CRA cleanup, `.env` update, Vercel SPA rewrite, tests; 59 files +4117/−249; local Jest 36 passed / 2 skipped suites (442 passed / 9 skipped), build passed; 3 CodeQL/Semgrep threads resolved |
+| 31 Dec 07:19 | PR #13/#18/#19 status comments posted (8247445965 / 8247446471 / 8247445544 + clarification 8247458109); PR #19 closed as superseded by #25 | PR #19 shows merged via ancestry (`1c384c4` in `main` via #25; no separate merge commit); open PRs now **2** (#13, #18), both `CHANGES_REQUESTED` |
+| 31 Dec 07:23 | **CCB Session No. 3 notice** posted on issue #15 (comment 8247523982) — Papers 1–5, quorum rule, written positions requested, Chair's positions recorded | No member positions recorded at the time of this capture; no decisions |
+| 31 Dec 07:24 | **Gate Review No. 2 — 29 December 2026** result posted on issue #15 (comment 8247547849; held 31 Dec) | **BL2 NOT APPROVED — 0/10 met (2 partial: G3, G5; 8 not met)**; BL1 withheld; v1.0 NOT READY; v1.1 BLOCKED |
+
+### 11.2 Actions tracker — status at 31 December 2026
+
+| Ref | Action | Owner | Status at 31 Dec 2026 |
+|---|---|---|---|
+| A-01 | Reply to Ekram Tofik on PR #14 | Halid | **Done** (25 Dec) |
+| A-02 | Review PR #14; reproduce tests; post verdict; verify after merge | Eyuel | **Partially done** — PR #14 approved (review 6515487652) and merged `381654d2` (28 Dec); PR #22/#25 add frontend tests; post-merge verification and CR-001 CCB closure still pending |
+| A-03 | Confirm Vercel status; keep PR #14 scoped | Ekram Tofik | **Partially done** — PR #14 merged; no Vercel status/deployment recorded (deployments 0) |
+| A-04 | CR-002 unique-slug implementation + migration assessment + tests | Ekram Jemal | **Partially done** — PR #18 open (`3b87f324`, `CHANGES_REQUESTED`, 1 unresolved thread); D1 race/`IntegrityError` + rename behaviour/tests missing; not merged |
+| A-05 | Security remediation PR | Ekram Jemal | **Partially done** — PR #18 head `3b87f324` green on all 8 previously failing checks (22 success / 1 skipped), pins Django 5.2.20, DRF 3.18.2, msgpack 1.2.3, psycopg[binary] 3.2.13, PyJWT 2.15.0, gateway `apk upgrade`; unmerged; no CCB decision on F-14/PyJWT; `main` still fails 8 checks |
+| A-06 | Gateway `/auth` Host 500 + workspace Dockerfile | Ekram Jemal | **Partially done** — fix in unmerged PR #18; gateway `/auth` on `main` still lacks `Host $http_host`; no E2E re-test |
+| A-07 | CM baseline recording (BL1/BL2, tag inventory, revised CI Register, change log/CR forms, Source Map, register rows) | Firaol | **Partially done** — PR #23 merged `/src/SOURCE_MAP.md`, reconciled BL1/BL2 records and CHANGE-LOG v1.1 (C-02 met); C-01 revised CI Register, C-03 corrected tag re-review, C-04 signed BL1 record, C-05 second reviewer, C-06 register statuses, CR-form alignment remain open |
+| A-08 | CCB Session No. 2 / CCB decisions | Halid | **Partially done** — branch protection unchanged/active; Session No. 2 no quorum/no decisions; late positions from Eyuel763, EkramJemalH, fira195 recorded; Session No. 3 notice posted 31 Dec (comment 8247523982), no member positions yet; CWS-CCB-001 remains the only decisions |
+| A-09 | Vite boot blocker fix (AUD-014 / F-20) | Ekram Tofik | **Done in code; E2E evidence open** — PR #19 commit `1c384c4` carried into `main` via PR #25 (`5c605e81`); Vite proxy/gateway/auth routing and tests merged; live E2E not performed |
+| A-10 | Release notes / release register at `/releases/` | Fikir | **Done (content follow-ups open)** — PR #21 merged `52879e3d` (28 Dec): `releases/RELEASE-REGISTER.md`, `RELEASE_NOTES_v1.0.md`, `RELEASE_NOTES_v1.1.md`; Draft notes with commit SHA blanks and 3 non-blocking follow-ups; no release approved |
+| A-11 | `user_service` auth tests (CR-003 E1); final CWS-DOC-007; close AUD findings | Eyuel | **Partially done** — PR #24 merged `04d19f97` (31 Dec): 18 test methods; PR #13 still open with changes requested and not reissued as CWS-DOC-007; no live E2E; findings not formally closed |
+| A-12 | Checkpoint | Halid | **Done** (27 Dec) |
+| A-13 | BL2 Gate Review No. 2 (re-issue CWS-BLR-002) | Halid | **Done 31 Dec 2026** — held 31 Dec from live evidence (scheduled 29 Dec; no 29–30 Dec activity); CWS-BLR-002 addendum; issue #15 comment 8247547849; result **BL2 NOT APPROVED — 0/10 met, 2 partial (G3, G5), 8 not met**; re-review on PR #18 merge + CWS-DOC-007 + live E2E + quorate CCB decision |
+| A-14 | Adapt `Commit scan report` to branch protection | Halid with Ekram Jemal, Firaol | **Done** — PR #17 merged `4bdc9bf0` (28 Dec); `Publish scan report` success and artifact `trivy-scan-report` verified on `main` after merge |
+
+**Totals at 31 December 2026: 5 done (A-01, A-10, A-12, A-13, A-14; A-09 done in code with E2E evidence open) · 8 partially done / open (A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-11) · 0 not started.**
+
+### 11.3 Evidence capture (31 December 2026)
+
+| Check | Method | Observed result |
+|---|---|---|
+| `main` | GitHub API `/commits/main`; `git fetch origin` | `5c605e81cd93fe83d646d35320919f7fb6bf620a` (31 Dec 07:18:59 UTC, PR #25 merge by itsfornothing), prior `04d19f97` (PR #24, 06:22:53 UTC) |
+| Checks on `main` `5c605e81` | `/commits/5c605e81/check-runs`; `/actions/runs?head_sha=5c605e81` | 19 check runs: 11 success, 8 failure (`Dependency audit` + 7 `Trivy image scan`); Django CI run 52922440566 success; SAST run 52922440592 failure |
+| PR #25 | `/pulls/25`, `/reviews`, `/files`, `/comments`, check-runs on `21e02e4` and `adaf3a06` | Head `21e02e4` → branch updated to `adaf3a06` (base `04d19f97`); 59 files +4117/−249; 8 commits; approved by itsfornothing (review 6571520067, 07:18:44 UTC); merged `5c605e81` 07:18:59 UTC; 14 success / 8 failure / 1 skipped on `adaf3a06`; 3 threads resolved; local Jest 36 passed / 2 skipped suites (442 passed / 9 skipped), build passed |
+| PR #24 | `/pulls/24`, `/reviews`, `/files` | Merged `04d19f97` 06:22:53 UTC; author Eyuel763; approved by fira195 06:22:31 UTC (review 6571040122); 3 files +479/−3 |
+| PR #13 / #18 | `/pulls/13`, `/pulls/18`, reviews, review comments | #13 head `c107c840` unchanged, CHANGES_REQUESTED 28 Dec (6527735537); #18 head `3b87f324` unchanged, CHANGES_REQUESTED 28 Dec (6527736354), unresolved thread `services.py:31`, blank APPROVED by fira195 28 Dec 13:48:45Z (6531297562); both base `2b08c2d` |
+| PR #19 | `/pulls/19`, timeline | Closed 31 Dec; `merged: true` via commit ancestry (`1c384c4` in `main` through #25); no separate merge commit; clarification comment 8247458109 |
+| Tags / releases / deployments | `/tags`, `/releases`, `/deployments` | 4 tags unchanged; releases 0; deployments 0 |
+| Branch protection | `/branches/main/protection` | Strict; six required `test (...)` contexts; 1 approving review; dismiss stale; conversation resolution; admins enforced; no bypass list |
+| Retrospective notes | `/issues/{3,4,5,9,10,11,12}/comments` | Seven notes by Eyuel763 on 28 Dec 18:46–19:01 UTC; no other reviewer |
+| Issue #15 | `/issues/15`, `/issues/15/comments` | 8 comments before 31 Dec; posted 8247523982 (CCB Session No. 3 notice, 07:23:32 UTC) and 8247547849 (Gate Review No. 2, 07:24:45 UTC, edited 07:24:51 UTC); no member positions at capture |
+| Repository files | `git show origin/main:...`; tree | `CHANGE-LOG.md` v1.1 (28 Dec); `src/SOURCE_MAP.md`; `releases/` REL-003/REL-004/RELEASE-REGISTER; `docs/audit/CWS-AUD-001` only (no CWS-DOC-007); `services/user_service/app/tests.py` 15 test methods, `accounts/tests.py` 3; gateway `/auth` lacks `Host $http_host`; `security-reports/trivy.txt` last updated `a088fc3` (52 findings: 45 HIGH, 7 CRITICAL); `docs/CWS-CIR-001_v1.0.docx` unchanged |

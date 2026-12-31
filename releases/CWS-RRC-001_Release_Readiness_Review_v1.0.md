@@ -202,3 +202,63 @@ A full readiness review for v1.1 will be scheduled only after BL2 is approved. A
 |---|---|---|---|---|
 | **v1.0** | 21 Dec 2026; re-checked 25 Dec 2026 | Not ready | Release not approved; R1.1–R1.7 open; live-system blockers F-20/F-21 | On closure of R1.1–R1.7 (earliest 28–29 Dec) |
 | **v1.1** | 21 Dec 2026; re-checked 25 Dec 2026 | Blocked | Not ready; blocked by BL2 gate (0/10 met) | After BL2 approval |
+
+---
+
+## Addendum 2 — status re-check at 31 December 2026 (Gate Review No. 2 evidence)
+
+> The decisions stand: **v1.0 NOT READY — release not approved; v1.1 NOT READY — blocked by BL2.** Live evidence captured 31 December 2026, 07:08–07:28 UTC at `main` = `5c605e81cd93fe83d646d35320919f7fb6bf620a` (merge of PR #25, 07:18:59 UTC), after PR #24 (`04d19f97`, 06:22:53 UTC). Related records: CWS-BLR-002 addendum (Gate Review No. 2, issue #15 comment 8247547849), CWS-BLR-001 addendum 2, CWS-COORD-001 §11. No release or tag action was approved or taken.
+
+### 1. Release-relevant changes since 25 December 2026
+
+| Change | Date / SHA | Effect on release readiness |
+|---|---|---|
+| PR #14 — CR-001 fixes | Merged `381654d2` (28 Dec), approved by Eyuel763 | React Query v5 / validation / navigation defects fixed; tests added; post-merge verification and CCB closure still pending |
+| PR #17 — SAST report artifact | Merged `4bdc9bf0` (28 Dec), approved by fira195 | `Publish scan report` verified on `main`; 8 failing checks remain (dependency/image fixes in PR #18) |
+| PR #20 — Session No. 2 minute + checkpoint records | Merged `32e828d3` (28 Dec) | Records on `main`; no decisions adopted |
+| PR #21 — REL-003, REL-004, RELEASE-REGISTER | Merged `52879e3d` (28 Dec) | `/releases/` exists; both notes are Draft with commit SHA blank; follow-ups open |
+| PR #23 — Source Map, BL records, CHANGE-LOG v1.1 | Merged `19c6e037` (28 Dec) | C-02 met; release/audit records improved; register not committed |
+| PR #22 — LoginPage validation tests | Merged `01bbef62` (28 Dec) | Partial AUD-005; 8/8 tests |
+| PR #24 — `user_service` auth/profile tests | Merged `04d19f97` (31 Dec), approved by fira195 | 18 test methods merged; CR-003 E1 automated-test evidence on `main` |
+| PR #25 — frontend gateway/auth routing | Merged `5c605e81` (31 Dec), approved by itsfornothing (review 6571520067) | Vite proxy/gateway HTTPS routing, axios refresh queue, auth/router fixes, CRA cleanup, `.env` update, Vercel rewrite, tests; 442 passed locally, build passes; live E2E still not performed |
+| PR #19 — Vite startup fix | Closed 31 Dec (superseded by #25) | Its commit `1c384c4` is in `main` via PR #25 |
+| @Eyuel763 retrospective review notes | Posted 28 Dec (18:46–19:01 UTC) | Late single-reviewer notes for PRs #3–#5, #9–#12; second reviewer pending (C-05 partial) |
+| `main` checks | 31 Dec, `5c605e81` | 11 success / 8 failure (`Dependency audit` + 7 `Trivy image scan`); no release gate cleared |
+
+### 2. Release v1.0 — conditions R1.1 to R1.7 at 31 December 2026
+
+| # | Condition | Status at 31 Dec 2026 | Owner / next step |
+|---|---|---|---|
+| **R1.1** | BL1 withholding closed (C-01..C-06) | **Open** — C-02 met; C-05 partial (retrospective notes posted by one reviewer; branch protection active); C-01, C-03, C-04, C-06 open; BL1 remains withheld | Firaol, Fikir, Eyuel, Halid |
+| **R1.2** | CR-001 conditions met; PR #9/#14 reviewed, verified, merged; docs/scripts disposition | **Partial** — PR #14 merged `381654d2`, PR #25 merged `5c605e81` (frontend tests/build); PR #9 retrospective note records defects and CM disposition of 10 Markdown + 2 PowerShell files remains open; post-merge functional verification/CCB closure pending | Ekram Tofik, Firaol, Eyuel, Halid |
+| **R1.3** | End-to-end demonstration of login, workspace list and create workspace through the gateway | **Open — not performed.** PR #25 builds and unit tests pass, but no live gateway E2E exists. Gateway `Host $http_host` fix is still unmerged (PR #18; `/auth` on `main` unchanged), and the compose stack needs untracked `services/*/.env.local` secrets not present in this environment | Ekram Jemal (PR #18), Ekram Tofik/Eyuel (E2E after merge and env setup) |
+| **R1.4** | CCB decision on security findings F-14 | **Open** — no decision; 8 checks fail on `main`; tracked report `a088fc3` unchanged: 52 findings (45 HIGH, 7 CRITICAL); PR #18 head `3b87f324` is green on all 8 (22 success / 1 skipped) but unmerged; no waiver granted | Halid (CCB), Ekram Jemal |
+| **R1.5** | REL-003 Release Notes v1.0 in `/releases/` | **Partial** — `releases/RELEASE_NOTES_v1.0.md` merged 28 Dec (PR #21), Draft; commit SHA blank; follow-ups: CI ID reconciliation, PR #14 vs #9 attribution, auth-tests scope in v1.0 | Fikir |
+| **R1.6** | Register updated ("SHA @ v1.0", README v1.0, statuses); change log updated | **Partial** — `CHANGE-LOG.md` v1.1 (28 Dec) on `main` but does not record PR #24/#25 or later merges; revised CI Register not committed; README not updated | Firaol, Fikir |
+| **R1.7** | Tag `v1.0` created by CM on the approved commit; GitHub Release published | **Open** — `v1.0` remains an unapproved lightweight tag on `f026484`; GitHub Releases 0; no tag action without CCB decision and BL1 approval | Firaol, CCB |
+
+**v1.0 decision at 31 Dec 2026: NOT READY — release not approved.** R1.1–R1.7 remain open or partial. The release content now includes merged CR-001 fixes and frontend routing/tests, but the release prerequisites (BL1, verified CR closure, live E2E, security gate, CCB decision, release notes/tag) are unmet.
+
+### 3. Release v1.1 — prerequisite status at 31 December 2026
+
+| Prerequisite | Status at 31 Dec 2026 | Verdict |
+|---|---|---|
+| BL2 approved (CWS-BLR-002 G1–G10) | **Not approved** — Gate Review No. 2 (31 Dec): 0 of 10 met, 2 partial (G3, G5), 8 not met | **BLOCKED** |
+| CR-001 closed | **Open** — fixes merged (PR #14, #25); verification/CCB closure pending | **BLOCKED** |
+| CR-002 closed | **Open** — slug fix only in unmerged PR #18 (changes requested) | **BLOCKED** |
+| CR-003 closed | **Open** — workspace 13 tests, `user_service` 18 test methods (PR #24) and frontend tests merged; slug tests in PR #18, live E2E and CCB acceptance pending | **BLOCKED** |
+| Release v1.0 published | Not released (see §2) | **BLOCKED** |
+| PCA and FCA complete; findings closed | PR #13 still open with changes requested; no final CWS-DOC-007; tracker 30 findings, 0 formally closed | **BLOCKED** |
+| REL-004 Release Notes v1.1 | `releases/RELEASE_NOTES_v1.1.md` merged 28 Dec (Draft) with commit SHA and GitHub Release URL blank; auth-tests/CI-ID follow-ups open (REL-004 line "auth tests pending" is stale after PR #24) | **BLOCKED** |
+| Tag `v1.1` and GitHub Release | Lightweight `v1.1` remains at `492f5f4`; unapproved; GitHub Releases 0 | **BLOCKED** |
+
+**v1.1 decision at 31 Dec 2026: NOT READY — readiness review deferred, blocked by BL2.** The full review remains deferred until BL2 is approved and the Section 3.4 items are complete.
+
+### 4. Summary — update at 31 December 2026
+
+| Release | Review date | Status | Decision | Next review |
+|---|---|---|---|---|
+| **v1.0** | 21 Dec 2026; re-checked 25 Dec and 31 Dec 2026 | Not ready | Release not approved; R1.1–R1.7 open/partial | On closure of R1.1–R1.7 (re-review after PR #18/CWS-DOC-007/live E2E) |
+| **v1.1** | 21 Dec 2026; re-checked 25 Dec and 31 Dec 2026 | Blocked | Not ready; blocked by BL2 gate (0/10 met, 2 partial) | After BL2 approval |
+
+The re-review confirmation tables in §2.5 and §3.4 remain blank; no release approval is recorded.

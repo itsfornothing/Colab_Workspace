@@ -159,3 +159,72 @@ None of these closes a gate.
 **Gate Review No. 2 target: 29 December 2026** (moved from 28 Dec to allow the remediation PRs targeting merge on 28 Dec and the re-audit). Re-issue this record with every gate met and the sign-off table in Section 6 completed only after: BL1 conditions closed and corrected tag; PR #14 reviewed and merged and CR-001 verified; CR-002 slug PR merged; CR-003 auth tests merged; security PR merged with the 8 checks green; revised register, Source Map and release documents on `main` at registered paths; final PCA/FCA (CWS-DOC-007) issued after re-audit and findings closed or accepted; all three CRs closed.
 
 The sign-off table in Section 6 remains blank.
+
+---
+
+## Addendum — Gate Review No. 2, held 31 December 2026 (scheduled 29 December 2026)
+
+> Gate Review No. 2 was scheduled for 29 December 2026, 19:00 EAT (25 December addendum). No review record was produced on 29 December and no repository change occurred on 29–30 December. The review was held on **31 December 2026** from live evidence captured 07:08–07:28 UTC (10:08–10:28 EAT); the result was posted on GitHub issue #15 as **"Gate Review No. 2 — 29 December 2026"** (comment 8247547849, 31 Dec 07:24:45 UTC). Local evidence archive: `evidence/2026-12-31_github/` (not committed). CCB Session No. 3 was convened on issue #15 the same day (comment 8247523982); see CWS-CCB-003. The 21 December 2026 decision and the 25 December 2026 re-check are unchanged; this addendum re-assesses the gates and records the Team Lead's decision. No CCB approval is recorded in this addendum.
+
+### 1. Repository state at 31 December 2026
+
+| Item | State at 31 December 2026 |
+|---|---|
+| `main` | `5c605e81cd93fe83d646d35320919f7fb6bf620a` — merge of PR #25 (`itsfornothing`, 31 Dec 07:18:59 UTC), after PR #24 (`04d19f9746c02c9c425197ff5684055541ee9746`, merged by `fira195` 31 Dec 06:22:53 UTC) |
+| Merges since 25 December | 28 Dec: PR #14 `381654d2`, PR #17 `4bdc9bf0`, PR #20 `32e828d3`, PR #21 `52879e3d`, PR #23 `19c6e037`, PR #22 `01bbef62`; 31 Dec: PR #24 `04d19f97`, PR #25 `5c605e81`. PR #16 closed 28 Dec; PR #19 closed 31 Dec as superseded by #25 (commit `1c384c4` is in `main` via #25; no separate merge commit) |
+| Open PRs | **2** — #18 (`3b87f324`, `CHANGES_REQUESTED`, 1 unresolved thread, based on `2b08c2d`); #13 (`c107c840`, `CHANGES_REQUESTED`, based on `2b08c2d`) |
+| Checks on `main` `5c605e81` | 19 check runs: **11 SUCCESS** (all six required `test (...)` jobs + CodeQL/Semgrep/Bandit etc.), **8 FAILURE** (`Dependency audit` + 7 `Trivy image scan`); `Django CI` run 52922440566 success; `SAST` run 52922440592 failure |
+| Tags | `BL1` annotated object `158c6506601dadf2e88929b08af70ab558f327b5` → target `f63ef2795e5e5d70a9c6daa828ab197c4226a1c0` (tagger `Ekram-ekiti`, 7 Dec, unsigned); `BL2` and `v1.1` lightweight → `492f5f42b5d411a5e79bc1b442bc6fe4fe456f3e`; `v1.0` lightweight → `f026484e46d28c9daa13144bc5a6741b66929b6b` — **unchanged, not moved** |
+| GitHub Releases / deployments | **0** releases; **0** deployments |
+| Branch protection | Unchanged: strict required contexts = six `test (...)` jobs; 1 approving review; dismiss stale reviews; conversation resolution required; `enforce_admins: true`; no bypass list |
+| CR status | CR-001, CR-002, CR-003 all **OPEN** (0 of 3 closed); no CR-004 exists |
+| Security report | `security-reports/trivy.txt` last updated at `a088fc3` (24 Dec): **52 findings (45 HIGH, 7 CRITICAL)** across 7 images |
+
+### 2. Gate criteria — status at 31 December 2026
+
+| # | Gate criterion | Evidence at 31 December 2026 | Verdict | Owner |
+|---|---|---|---|---|
+| **G1** | BL1 approved and closed | BL1 approval **withheld**. **C-02 met** (`docs/change_control/` and `/src/SOURCE_MAP.md` merged, PR #23); **C-05 partial** (branch protection active since 25 Dec; @Eyuel763 posted seven retrospective review notes on 28 Dec for PRs #3–#5 and #9–#12 — a single reviewer, not the two non-author reviewers required by Paper 5); C-01 (revised CI Register), C-03 (corrected tag), C-04 (completed/signed BL1 Record), C-06 (register statuses) open. `BL1` tag unchanged | **NOT MET** | Firaol, Fikir, Halid, Eyuel |
+| **G2** | Release v1.0 published as planned | No release. `v1.0` remains an unapproved lightweight tag on `f026484`; `releases/RELEASE_NOTES_v1.0.md` (REL-003) merged via PR #21 but **Draft**, commit SHA blank, follow-ups open; GitHub Releases **0** | **NOT MET** | Fikir, Firaol |
+| **G3** | CR-001 implemented, peer-reviewed, verified and merged | PR #14 merged `381654d2` (28 Dec) after @Eyuel763 approval 6515487652 (3 defects fixed, 13 tests); PR #22 merged `01bbef62` (LoginPage validation, 8/8 tests); PR #25 merged `5c605e81` (frontend gateway/auth routing, CRA leftovers removed, tests; 59 files +4117/−249; local run at pre-update head `21e02e4`: 36 suites passed / 2 skipped, **442 tests passed / 9 skipped**, `npm run build` passed). **Still absent:** post-merge functional verification, CM disposition of PR #9's 10 Markdown + 2 PowerShell files, CCB closure; no live E2E | **PARTIAL** | Ekram T., Eyuel, Firaol |
+| **G4** | CR-002 implemented and verified (unique workspace slugs) | Not implemented on `main`. PR #18 (`3b87f324`, base `2b08c2d`) open with `CHANGES_REQUESTED` and 1 unresolved thread: `_generate_unique_slug()` lacks race/`IntegrityError` handling; rename behaviour (`PATCH /api/workspaces/<id>/`) and tests missing | **NOT MET** | Ekram Jemal, Eyuel |
+| **G5** | CR-003 complete: regression tests for the three core functions and fixes pass in CI | **Progress:** PR #24 merged `04d19f97` (31 Dec) — `services/user_service` auth/profile tests, 3 files +479/−3, 18 test methods (`app/tests.py` 15, `accounts/tests.py` 3); workspace-service 13 tests; frontend validation/routing tests (PR #14/#22/#25; 442 passed locally). **Still missing:** slug tests (only in unmerged PR #18), SRS-named root tests, live E2E, CCB acceptance | **PARTIAL** | Eyuel, Ekram Jemal, Ekram T. |
+| **G6** | All Pending BL2 CIs exist at registered paths; register versions/statuses updated | `/releases/` (RELEASE-REGISTER, REL-003, REL-004) merged via PR #21; `/src/SOURCE_MAP.md` merged via PR #23; `docs/audit/` present. **Still open:** revised 25-CI register not committed (`docs/CWS-CIR-001_v1.0.docx` is the earlier issue); register versions/statuses not updated; `CHANGE-LOG.md` v1.1 (28 Dec) predates PR #24/#25; README not v1.1; path/name mismatches remain | **NOT MET** | Firaol, Fikir |
+| **G7** | PCA and FCA executed; findings closed or formally accepted | PR #13 (`c107c840`) unchanged since 28 Dec, `CHANGES_REQUESTED`: still headed `CWS-AUD-001`, audits the 25 Dec snapshot, lacks live E2E, findings/body mismatch. No final `CWS-DOC-007` on `main`. Tracker: 30 findings, **0 formally closed** pending re-audit (CWS-AUD-001 Addendum 3) | **NOT MET** | Eyuel, Halid |
+| **G8** | Security findings reviewed by CCB; release-blocking findings resolved or formally accepted | Tracked report unchanged: **52 findings (45 HIGH, 7 CRITICAL)** across 7 images (Django 5.2.17, DRF 3.15.2, msgpack 1.2.1, PyJWT 2.13.0, Alpine 3.24.4). 8 checks still fail on `main`. PR #18 head `3b87f324` is green on all 8 (22 success / 1 skipped; Django 5.2.20, DRF 3.18.2, msgpack 1.2.3, psycopg[binary] 3.2.13, PyJWT 2.15.0, gateway `Host $http_host`, base-image refresh) but is unmerged; gateway `/auth` on `main` still lacks `Host $http_host`. **No CCB decision on F-14** (Session No. 2 no quorum; Session No. 3 notice only) | **NOT MET** | Halid (CCB), Ekram Jemal |
+| **G9** | BL2 Record (REL-002) and Release Notes v1.1 (REL-004) completed with commit SHA | `docs/baselines/BL2-BASELINE-RECORD.md` still **NOT APPROVED**, candidate `32e828d` (stale); `releases/RELEASE_NOTES_v1.1.md` exists (PR #21) as Draft with commit SHA to be recorded after BL2, auth-tests line stale; 0 releases | **NOT MET** | Fikir, Firaol |
+| **G10** | All three CRs closed with test evidence and linked merged PRs | **0 of 3 CRs closed** (CR-001, CR-002, CR-003 all OPEN). CWS-CCB-001 (21 Dec) remains the only recorded CCB decisions; Session No. 2 minute: no quorum/no decisions; no CR-004 | **NOT MET** | Halid |
+
+**Gate result at 31 December 2026: 0 of 10 criteria met; 2 partial (G3, G5); 8 not met.** The overall result is unchanged from Gate Review No. 1 and the 25 December re-check; implementation, test, documentation and review evidence increased substantially (PRs #14, #17, #20, #21, #22, #23, #24, #25 merged; release notes and Source Map on `main`; auth tests merged; frontend gateway/auth routing and tests merged), but no gate is fully met.
+
+### 3. New evidence since 25 December 2026
+
+| PR / event | Date / SHA | What it contributes | What remains open |
+|---|---|---|---|
+| PR #14 — CR-001 fixes (author Ekram Tofik) | Merged `381654d2` (28 Dec); approved by `Eyuel763` (review 6515487652) | React Query v5 API, trimmed validation, await switch; 13 Jest tests | CR-001 post-merge verification, PR #9 retrospective/CM disposition, CCB closure |
+| PR #17 — SAST workflow artifact (author `fira195`) | Merged `4bdc9bf0` (28 Dec); approved by `fira195` | `Publish scan report` job; artifact `trivy-scan-report` verified on `main` | 8 SAST checks still failing (dependency/image fixes in PR #18) |
+| PR #20 — CCB Session No. 2 minute + 27 Dec checkpoint records | Merged `32e828d3` (28 Dec); approved by `fira195` | 7-record set superseding PR #16 (closed) | — |
+| PR #21 — REL-003, REL-004, RELEASE-REGISTER (author Fikir Mekonen) | Merged `52879e3d` (28 Dec); approved by `fira195` and `itsfornothing` (review 6530811847) | `/releases/` populated | Draft release notes; 3 non-blocking follow-ups (CI IDs, #14/#9 attribution, v1.0 auth-tests scope); tag/release not approved |
+| PR #23 — Source Map, BL1/BL2 records, CHANGE-LOG v1.1 | Merged `19c6e037` (28 Dec); approved by `itsfornothing` (review 6530885027) | `/src/SOURCE_MAP.md` (CWS-DOC-006); reconciled BL1/BL2 records and change log | Addresses C-02 only; C-01, C-03–C-06 open |
+| PR #22 — LoginPage validation + tests | Merged `01bbef62` (28 Dec); approved by `itsfornothing` (review 6530950678) | LoginPage validation tests 8/8; full Jest 17 suites / 340 tests at that time | Partial AUD-005; auth tests/E2E still open |
+| @Eyuel763 retrospective review notes | 7 comments on 28 Dec, 18:46–19:01 UTC (PRs #3–#5, #9–#12; PR #12 note posted on PR #11) | Late retrospective review evidence for C-05 | Single reviewer, not the two non-author reviewers required by Paper 5; defects/follow-ups recorded (AUD-004, AUD-005, AUD-010, AUD-012, AUD-014, AUD-015) |
+| PR #24 — `user_service` auth/profile tests (author Eyuel) | Merged `04d19f97` (31 Dec, 06:22:53 UTC); approved by `fira195` 06:22:31 UTC | 3 files +479/−3; 18 test methods; clears automated-test part of CR-003 E1 | CR-003 still needs slug tests, E2E and CCB acceptance |
+| PR #25 — frontend gateway/auth routing (author Ekram Tofik) | Merged `5c605e81` (31 Dec, 07:18:59 UTC); approved by `itsfornothing` 07:18:44 UTC (review 6571520067) after branch update `adaf3a06` | 59 files +4117/−249; 8 commits; Vite proxy + gateway HTTPS origin; axios refresh queue; auth provider/router fixes; CRA leftovers removed; `start-project.ps1` updates existing `.env`; Vercel SPA rewrite; 3 CodeQL/Semgrep threads resolved; local Jest 36 suites passed / 2 skipped (442 passed / 9 skipped), build passed | Non-blocking follow-ups: live E2E, stale PR-body paragraph on CRA leftovers, backend/gateway gaps (docs/collab, chat detail/DELETE message, WS auth/calls, media calls route, `document_count`), bundle-size warning |
+| PR #19 — Vite startup fix | Closed 31 Dec; superseded by #25 | Commit `1c384c4` is in `main` via #25 | Live E2E still outstanding |
+
+### 4. Decision and next steps
+
+**BL2 is NOT APPROVED.** Gate Review No. 2 result: **0 of 10 gate criteria met (2 partial — G3, G5; 8 not met)**.
+
+- The Configuration Manager is directed **not to create tag `BL2` or tag `v1.1`** and not to move, delete or recreate any existing tag; the existing lightweight `BL2`, `v1.1` and `v1.0` tags are unapproved and must not be cited as approved baselines/releases.
+- **BL1 remains WITHHELD**; **v1.0 remains NOT READY**; **v1.1 remains BLOCKED**.
+- The Section 6 re-review fields and sign-off remain **blank**; no baseline approval was given or recorded. Any approval requires a recorded CCB decision; CWS-CCB-001 (21 Dec) remains the only decision record, Session No. 2 had no quorum, and Session No. 3 (notice 31 Dec, issue #15 comment 8247523982) has no member positions recorded as of this addendum.
+- **Re-review trigger:** closure of PR #18 (CR-002 D1/rename/tests, gateway `Host`, dependency/image remediation) with the 8 checks green on `main`; a final CWS-DOC-007 audit after a recorded live E2E; and a quorate CCB decision on the resulting evidence.
+
+| Open gate dependency | Required action | Owner |
+|---|---|---|
+| G4, G8, part of G5 | PR #18: fix CR-002 D1 race/`IntegrityError` + rename behaviour/tests, resolve the inline thread, replace stale PR body, record migration assessment/NULL backfill, remove CR-004 citation, update branch onto `5c605e81`, re-request review | Ekram Jemal; review Eyuel/Halid |
+| G7, G5, G3 | PR #13: re-audit at `5c605e81`, reissue as final **CWS-DOC-007**, record live gateway E2E (after PR #18 merges and env configured); no claim of E2E from unit tests | Eyuel; Halid |
+| G1, G6 | Revised CI Register at registered path; BL1 record completion/re-review (corrected tag only after C-01/C-05); second non-author retrospective confirmation; register/README/release notes updates | Firaol, Fikir, Eyuel |
+| G10, all | CCB Session No. 3 written positions on Papers 1–5; CR-001/002/003 closure decisions only after evidence is merged and verified | Halid (Chair), all members |
+| G2, G9 | Release notes completion, commit SHA, annotated tags and GitHub Releases only after BL1/BL2 approval and CCB decision | Fikir, Firaol |
