@@ -360,3 +360,56 @@ All other AUD findings keep the status shown in Addendum 1 §2.
 | Closure re-audit and sign-off of findings | Halid M., Eyuel G/S. | **Not yet** — target 28–29 Dec 2026; Gate Review No. 2 target 29 Dec 2026 |
 
 Exit criteria unchanged (Section 7 of the 21 Dec record). No finding is closed until the correction is verified in the repository on `main`. Next re-check: Gate Review No. 2, 29 December 2026, 19:00 EAT (CWS-COORD-001 A-13; automation `aut_2b1a2b3ca002jRbS2H4lw6xQ5P`).
+
+---
+
+## Addendum 3 — audit coordination update, 31 December 2026 (Gate Review No. 2 evidence)
+
+> Live capture 31 December 2026, 07:08–07:28 UTC, at `main` = `5c605e81cd93fe83d646d35320919f7fb6bf620a` (merge of PR #25), after PR #24 (`04d19f97`). Evidence archive: `evidence/2026-12-31_github/`. Related: CWS-BLR-002 addendum (Gate Review No. 2, issue #15 comment 8247547849), CWS-BLR-001 addendum 2, CWS-RRC-001 addendum 2, CWS-COORD-001 §11.
+
+### 1. Timeline additions (28–31 December 2026)
+
+| Date (UTC) | Event | Audit relevance |
+|---|---|---|
+| 28 Dec 07:55–13:21 | PRs #14, #17, #20, #21, #23, #22 merged (`381654d2`, `4bdc9bf0`, `32e828d3`, `52879e3d`, `19c6e037`, `01bbef62`) | CR-001 code fixes, SAST artifact, Session No. 2 minute/checkpoint records, release docs at `/releases/`, Source Map + BL records + CHANGE-LOG v1.1, LoginPage tests |
+| 28 Dec 08:17 / 13:25 | Firaol posted late written positions on Session No. 2 (issue #15 comment 8144005602); Chair acknowledgement (8151744936) | Positions recorded as late written positions only; minute stands (no quorum/no decisions) |
+| 28 Dec 18:46–19:01 | Eyuel763 posted seven retrospective review notes (PRs #3–#5, #9–#12; PR #12 note on PR #11) | C-05 evidence — single reviewer, not the two non-author reviewers required by Paper 5; defects/follow-ups recorded |
+| 31 Dec 06:22:53 | PR #24 merged `04d19f97` (author Eyuel763; approved by fira195) | `user_service` auth/profile tests (18 test methods) on `main`; CR-003 E1 automated tests delivered |
+| 31 Dec 07:18:59 | PR #25 merged `5c605e81` (author Ekram Tofik; approved by itsfornothing, review 6571520067 after branch update to `adaf3a06`) | Frontend gateway/auth routing, CRA leftovers removed, tests/build pass; PR #19 closed as superseded |
+| 31 Dec 07:23–07:24 | CCB Session No. 3 notice (8247523982) and Gate Review No. 2 result (8247547849) posted on issue #15 | Gate Review No. 2 held 31 Dec: **BL2 NOT APPROVED — 0/10 met, 2 partial (G3, G5), 8 not met**; Session No. 3 has no member positions recorded at capture |
+
+### 2. Findings whose status changed at 31 December 2026
+
+| Ref | Status at 31 Dec 2026 | Basis |
+|---|---|---|
+| F-03 | **Addressed on `main` — closure confirmation pending** | `/src/SOURCE_MAP.md` merged via PR #23 (`19c6e037`) (C-02 met); final audit CWS-DOC-007 to confirm closure |
+| F-04 | **Partial (improved)** | `user_service` auth/profile tests merged via PR #24 (18 test methods); workspace-service 13 tests; frontend validation/routing tests via PR #14/#22/#25 (442 passed locally / 9 skipped); slug tests remain only in unmerged PR #18; SRS-named root tests absent |
+| F-05 | **Partial — corrected in code, E2E pending** | Modal wiring (PR #9), CR-001 fixes (PR #14 `381654d2`), frontend routing/tests (PR #25 `5c605e81`) merged; no live E2E |
+| F-08 | **Partial** | `BL1-BASELINE-RECORD.md` updated in PR #23 with tag inventory and withheld status; approval fields/signature still blank; no CCB re-review |
+| F-12 | **Partial** | README naming unchanged; release notes now exist at `/releases/` (PR #21) but are Draft with follow-ups |
+| F-14 | **Partial** | PR #18 head `3b87f324` green on all 8 checks (Django 5.2.20, DRF 3.18.2, msgpack 1.2.3, psycopg[binary] 3.2.13, PyJWT 2.15.0, gateway base refresh); unmerged; `main` `5c605e81` still has **11 success / 8 failure** (`Dependency audit` + 7 Trivy) and tracked report `a088fc3` unchanged (52 findings: 45 HIGH, 7 CRITICAL); no CCB decision |
+| F-17 | **Partial** | `/releases/` now populated (PR #21: RELEASE-REGISTER, REL-003, REL-004); tags `v1.0`, `BL2`, `v1.1` remain misplaced lightweight tags; GitHub Releases 0; no CCB tag disposition |
+| F-18 | **Partial** | Branch protection unchanged/active; PR #24 (approved by fira195) and PR #25 (approved by itsfornothing after review) merged with non-author approvals; retrospective notes posted 28 Dec by one reviewer (Eyuel763) — second non-author reviewer still missing |
+| F-19 | **Open / partial** | PR #13 (`c107c840`) still open, `CHANGES_REQUESTED` (28 Dec); draft report still headed CWS-AUD-001, audits 25 Dec snapshot, no live E2E; no final CWS-DOC-007 on `main` |
+| F-20 | **Addressed on `main` — E2E evidence pending** | Vite startup/gateway/auth routing fixed and merged via PR #25 (`5c605e81`); build passes; no live gateway E2E recorded (compose needs untracked `.env.local` secrets) |
+| F-21 | **Partial** | Gateway `/auth` `Host $http_host` fix remains in unmerged PR #18; `gateway/conf.d/api.conf` on `main` still omits it; no gateway functional re-test |
+| F-22 | **Partial** | Unique-slug code/tests remain in unmerged PR #18 (`3b87f324`, `CHANGES_REQUESTED`); D1 race/`IntegrityError` + rename behaviour/tests missing; `slug` still not generated on `main` |
+| F-23 | **Addressed on `main` — closure pending** | CR-001 fixes merged via PR #14 (`381654d2`); frontend tests via PR #22/#25; post-merge verification, PR #9 doc/script disposition and CCB closure pending |
+| F-26 | **Partial** | Workspace Dockerfile fix in unmerged PR #18; no clean compose build verified |
+| F-27 | **Open** | Tags unchanged; no CCB disposition (Session No. 2 no quorum; Session No. 3 notice only) |
+| F-28 | **Partial** | `CHANGE-LOG.md` updated to v1.1 (28 Dec, PR #23), no longer the 21 Dec version; still does not record PR #24/#25 or the 31 Dec merges; CR-form/change-log alignment open |
+| F-29 | **Addressed on `main` (content follow-ups open)** | REL-003, REL-004 and RELEASE-REGISTER merged at `/releases/` via PR #21 (`52879e3d`); Draft notes with blank commit SHAs, stale auth-tests line in v1.1, CI-ID/attribution follow-ups |
+| F-30 | **Open** | PR #11 remains unlinked to a CR; retrospective note records AUD-015 defect; change log still does not link PR #11 |
+
+All other findings keep the status recorded in Addendum 2. **No finding is formally closed in this addendum**; F-03, F-20, F-23 and F-29 are corrected on `main` in whole or part, subject to verification in the final CWS-DOC-007 re-audit.
+
+### 3. Tracker snapshot at 31 December 2026
+
+- **Open corrective actions:** PR #18 (F-14, F-21, F-22, F-26, CR-002 D1), PR #13 reissue as CWS-DOC-007 (F-19), revised CI Register and baseline recording (F-01, F-06, F-07, F-08, F-09, F-10, F-15, F-16, F-27, F-28), second retrospective reviewer (F-18), README/release-note follow-ups (F-12, F-29, F-30), CR-005/SRS contract and seed data (F-24, F-25).
+- **Gate Review No. 2 result (CWS-BLR-002 addendum):** BL2 **NOT APPROVED** — G1–G10: 0 met, 2 partial (G3, G5), 8 not met.
+- **Audit report status:** preliminary PCA/FCA remains PR #13 (`c107c840`, `CHANGES_REQUESTED`); **final CWS-DOC-007 not issued**; live gateway E2E not performed.
+- **Closure re-audit:** pending PR #18 merge, live E2E evidence, PR #13 reissue and a quorate CCB decision (Session No. 3 notice 31 Dec, issue #15 comment 8247523982; no member positions recorded at capture).
+
+> **Update — PR #13 and PR #18 closed without merge (31 December 2026):** PR #13 was closed at 07:35:50 UTC (closure comment 8247763807) and PR #18 at 07:35:53 UTC (closure comment 8247764241), both without merge and without approval; issue #15 note 8247778661. **No finding is closed by this.** F-19 remains open (no final CWS-DOC-007 on `main`; new PR required after live E2E); F-14, F-21, F-22 and F-26 remain open/partial because the dependency pins, gateway `Host` fix, workspace Dockerfile fix and CR-002 slug changes were not merged (`main` `5c605e81` still fails the 8 SAST checks); replacement PRs were required.
+>
+> **Update — PR #18 reopened (31 December 2026, 07:41 UTC):** PR #18 was reopened and its branch updated onto `main` `5c605e81` (head `a72e97adcd`), title/description corrected and reviewers `fira195`/`Eyuel763` requested (PR comment 8247893194; issue #15 comment 8247893727). It is **not approved**; the requested changes of 28 December (CR-002 D1 race/`IntegrityError`, rename behaviour/tests, migration/NULL-backfill assessment, unresolved thread `services.py:31`) still stand, so the candidate dependency pins, gateway `Host` fix and Dockerfile changes remain **unmerged**. **No finding is closed.** PR #13 remains closed; final **CWS-DOC-007** still requires a new PR after a recorded live gateway E2E. Tracker snapshot counts and Gate Review No. 2 verdicts are unchanged.

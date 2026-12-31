@@ -189,3 +189,47 @@ To be completed at the re-review when conditions C-01 to C-05 are closed.
 **BL1 remains WITHHELD.** `BL1` (`f63ef27`) must not be moved; no new baseline tag is to be created for BL1 until the CCB re-review recorded in Section 7. The three new lightweight tags `v1.0`, `BL2` and `v1.1` are **not** baselines and must not be cited as BL1- or BL2-related approvals; their disposition is a CCB decision on 26 Dec 2026 (CWS-COORD-001 §6.1 item 3; CWS-CCB-002 Paper 3).
 
 Next re-review: when C-01, C-02 and C-05 are evidenced and C-03 is proposed — target CCB session 26–27 Dec 2026; corrected tag target 27 Dec 2026 at the earliest.
+
+---
+
+## Addendum 2 — status re-check at 31 December 2026 (Gate Review No. 2 evidence)
+
+> **BL1 approval remains WITHHELD.** This addendum records the status of conditions C-01 to C-06 and the BL1 tag at 31 December 2026 from live evidence at `main` = `5c605e81cd93fe83d646d35320919f7fb6bf620a` (captured 07:08–07:28 UTC); it is part of Gate Review No. 2 (CWS-BLR-002 addendum, issue #15 comment 8247547849). No corrected tag was created and no approval signature is recorded.
+
+### 1. Tag and repository state
+
+| Item | State at 31 December 2026 |
+|---|---|
+| Tag `BL1` | Unchanged: annotated tag object `158c6506601dadf2e88929b08af70ab558f327b5` → target `f63ef2795e5e5d70a9c6daa828ab197c4226a1c0`; tagger `Ekram-ekiti`; 7 Dec 2026 22:55:35 EAT; unsigned; **not moved** |
+| Corrected BL1 tag | **Not created** |
+| Other tags | `BL2` lightweight → `492f5f42b5d411a5e79bc1b442bc6fe4fe456f3e`; `v1.1` lightweight → `492f5f42...`; `v1.0` lightweight → `f026484e46d28c9daa13144bc5a6741b66929b6b` — all unchanged; none approved; no tag created, moved or deleted |
+| `main` | `5c605e81` (31 Dec 2026, 07:18:59 UTC, merge of PR #25); branch protection unchanged (strict, six required `test (...)` checks, 1 approving review, stale reviews dismissed, conversation resolution, admins enforced, no bypass list) |
+| GitHub Releases / deployments | 0 releases; 0 deployments |
+
+### 2. BL1 content on `main` at 31 December 2026
+
+| CI | In tag `BL1`? | On `main`? | Change since 25 Dec |
+|---|---|---|---|
+| CWS-DOC-001 SCMP v1.1 | No | Yes — `docs/CWS-SCMP-001_v1.1.md` (path differs from register) | Unchanged |
+| CWS-DOC-002 README v1.0 | Yes | Yes | Unchanged; still titled "Colaba Workspace" |
+| CWS-DOC-003 CI Register v1.0 | No | Yes — still the **earlier register issue** (20 IDs); revised 25-CI register not committed | Unchanged |
+| CWS-DOC-004 CR Form and Change Log v1.0 | No | Yes — `docs/change_control/CHANGE-LOG.md` (v1.1, 28 Dec; PR #23) and CR-001..CR-003 forms | Change log updated v1.1; does not yet record PR #24/#25 or the 31 Dec merges; CR forms alignment still open (F-28) |
+| CWS-DOC-006 Source Map v1.0 | No | **Yes** — `/src/SOURCE_MAP.md` merged via PR #23 (`19c6e037`, 28 Dec) | **Absent → present** |
+| CWS-REQ-001 SRS v1.0 | No | Yes — `docs/requirements/CWS-REQ-001_SRS.md` (path differs) | Unchanged |
+| CWS-DES-001 UI Mockups v1.0 | No | Yes — `workspace_mockup.png` (register names `modal_mockup.png`) | Unchanged |
+| CWS-REL-001 BL1 Record v1.0 | Yes — as `docs/baselines/BL1-BASELINE-RECORD.md` | Yes — updated in PR #23 (28 Dec) with the tag inventory and recorded withholding | Still **WITHHELD / NOT APPROVED**; approval fields/signature blank |
+
+### 3. Conditions C-01 to C-06 at 31 December 2026
+
+| Condition | Status at 31 Dec 2026 | Evidence / what remains |
+|---|---|---|
+| **C-01** Revised CI Register committed with corrected paths | **Open** | `docs/CWS-CIR-001_v1.0.docx` on `main` is still the earlier register; revised 25-CI register not committed. Owner Firaol |
+| **C-02** DOC-004 and DOC-006 created and merged | **Met (28 Dec 2026)** | `docs/change_control/` exists (PR #12); `/src/SOURCE_MAP.md` merged via PR #23. Content follow-ups on the change log/CR forms are tracked under F-28, not a failure of C-02 |
+| **C-03** Corrected baseline tag created by the CM | **Open** | No corrected tag exists; tags unchanged; creation requires CCB re-review after C-01/C-05 and corrected baseline commit |
+| **C-04** BL1 Record completed for corrected tag | **Open** | Record still states WITHHELD; approval status/date/signatures cannot be completed before C-03 and CCB approval |
+| **C-05** Retrospective review note and branch protection | **Partial** | Branch protection enabled 25 Dec and unchanged 31 Dec. **New:** @Eyuel763 posted seven retrospective review notes on 28 December 2026 (18:46–19:01 UTC) covering PRs #3, #4, #5, #9, #10, #11 and #12 (the PR #12 note is posted on PR #11). They are single-reviewer notes (not the two non-author reviewers required by CWS-CCB-002 Paper 5), and the PR #9 note records defects/follow-up (AUD-004, AUD-014) and requires CM disposition of the 10 docs + 2 scripts (C3). A second non-author confirmation remains open. Owner Halid / Eyuel |
+| **C-06** Register statuses updated after C-01 to C-05 | **Open / not applicable** | Register not updated; no "BL1 Approved" status may be recorded while approval is withheld |
+
+### 4. Decision and next step
+
+**BL1 remains WITHHELD.** `BL1` (`f63ef27`) must not be moved; no corrected baseline tag is to be created until C-01 and C-05 are closed, C-03 is proposed, and the CCB approves the corrected baseline. The Section 7 re-review sign-off remains blank. Next re-review: on submission of the corrected baseline tag proposal and closure of C-01/C-05 (CWS-BLR-002 addendum §4; CWS-COORD-001 §11).
