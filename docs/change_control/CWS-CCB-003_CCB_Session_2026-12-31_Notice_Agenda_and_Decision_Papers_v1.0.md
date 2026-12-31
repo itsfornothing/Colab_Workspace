@@ -7,7 +7,7 @@
 | **Deliverable** | Deliverable 4 – Change Control (CCB session record; companion to CWS-CCB-001 and CWS-CCB-002) |
 | **Prepared and convened by** | Halid Mohammed (0616/15), Team Lead / Project Manager, Chair of the Change Control Board |
 | **Date of issue** | 31 December 2026 |
-| **Minute recorded** | 31 December 2026 — from the written record on GitHub issue #15; **no member written positions recorded at the time of this record; quorum not met; no decisions taken** |
+| **Minute recorded** | 31 December 2026, 07:31:31 UTC (10:31:31 EAT) — posted on GitHub issue #15 as comment 8247679862, from the written record: **no member written positions recorded; quorum not met; no decisions taken** |
 | **Session** | **31 December 2026**, asynchronous written session on GitHub issue #15 (https://github.com/itsfornothing/Colab_Workspace/issues/15); notice posted 07:23:32 UTC (comment 8247523982) |
 | **Governing SCMP** | CWS-SCMP-001 v1.1 — Sections 2 (CCB), 4 (Branching), 5 (Change Control) |
 | **Distribution** | CCB: Firaol Tsegaye (CM), Ekram Tofik, Ekram Jemal, Eyuel G/Selassie; copy: Fikir Mekonen |
@@ -93,6 +93,7 @@ PR #13 remains at `c107c840` with changes requested: report still headed `CWS-AU
 | Item | Record |
 |---|---|
 | Session opened | 31 December 2026, 07:23:32 UTC (10:23:32 EAT), GitHub issue #15 comment 8247523982 |
+| Minute posted | 31 December 2026, 07:31:31 UTC (10:31:31 EAT), GitHub issue #15 comment 8247679862 (recorded from the written record as of 07:31:23 UTC) |
 | Attendance / written positions | Chair (Halid Mohammed): convened and recorded own positions (Approve on Papers 1–5). No written position or attendance from Firaol Tsegaye (CM), Ekram Tofik, Ekram Jemal, Eyuel G/Selassie or Fikir Mekonen as of this record |
 | Quorum | **NOT MET** — Configuration Manager position absent; no affected-CI owner or Reviewer/Tester position recorded; Chair alone cannot constitute quorum |
 | Decisions | **None.** Papers 1–5: **deferred / not minuted** (no mover/seconder/vote; no decision recorded) |
@@ -106,7 +107,7 @@ PR #13 remains at `c107c840` with changes requested: report still headed `CWS-AU
 - CCB Session No. 2: `docs/change_control/CWS-CCB-002_CCB_Session_2026-12-26_Notice_Agenda_and_Decision_Papers_v1.0.md` (no quorum, no decisions).
 - Gate Review No. 2: CWS-BLR-002 addendum (31 Dec 2026); issue #15 comment 8247547849.
 - Baseline/release status: CWS-BLR-001 addendum 2; CWS-RRC-001 addendum 2; CWS-AUD-001 Addendum 3.
-- Live record: GitHub issue #15 comments 8247523982 (Session No. 3 notice) and 8247547849 (Gate Review No. 2), plus later comments if any.
+- Live record: GitHub issue #15 comments 8247523982 (Session No. 3 notice), 8247547849 (Gate Review No. 2) and 8247679862 (Session No. 3 minute), plus later comments if any. Records PR #26: https://github.com/itsfornothing/Colab_Workspace/pull/26.
 - Local evidence archive: `evidence/2026-12-31_github/` (not committed to the repository).
 
 *Prepared by Halid Mohammed (0616/15), Chair of the CCB, 31 December 2026.*
