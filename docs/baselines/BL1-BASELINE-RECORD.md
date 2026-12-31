@@ -6,7 +6,7 @@
 **Baseline ID:** BL1  
 **Baseline version:** 1.0  
 **Record owner:** Firaol Tsegaye — Configuration Manager  
-**Record status:** Approval WITHHELD; reconciliation with the tag inventory and current `main` recorded 2026-12-28.
+**Record status:** **Pending CCB Session No. 3 Quorum**; reconciliation with the tag inventory and current `main` updated 2026-12-31. Earlier withholding recorded 2026-12-28 remains historical context; no approval is recorded until Issue #15 quorum is confirmed.
 
 ## 1. Baseline identification
 
@@ -21,8 +21,8 @@
 | Signature verification | Unsigned; GitHub reports `verified: false` |
 | Repository branch at current review | `main` |
 | Review date | 2026-12-21 |
-| Current `main` at reconciliation | `32e828d3c09d54ff004ff48564d2f35599567290` |
-| Reconciliation date | 2026-12-28 |
+| Current `main` at reconciliation | `c9fe3945fec317e222cec914e710b2e52617f998` |
+| Reconciliation date | 2026-12-31 |
 
 The tag is already published. **Do not move, delete, or recreate BL1.** Any correction must use a new, separately named baseline/tag after the team agrees on the corrective procedure.
 
@@ -55,11 +55,10 @@ The CI Register submitted for Deliverable 2 describes BL1 as an initial document
 | Role | Name | Decision / signature |
 |---|---|---|
 | Configuration Manager | Firaol Tsegaye | Review recorded; approval not granted in this record |
-| Team Lead / CCB chair | Halid Mohammed | Pending confirmation |
-| Affected CI owners | Relevant owners | Pending confirmation |
+| Team Lead / CCB chair | Halid Mohammed | Pending CCB Session No. 3 quorum confirmation |
+| Affected CI owners | Relevant owners | Pending CCB Session No. 3 quorum confirmation |
 
-**BL1 approval status: WITHHELD.** The tag was created by the Frontend Developer rather than the Configuration Manager and is missing planned BL1 CIs.  
-No approval date or signature is fabricated in this record.
+**BL1 approval status: Pending CCB Session No. 3 Quorum.** The existing `BL1` tag was created by the Frontend Developer rather than the Configuration Manager and is missing planned BL1 CIs. No `APPROVED` signature or approval date is fabricated in this record; approval remains pending confirmation of quorum on GitHub Issue #15.
 
 ## 5. Baseline control
 
@@ -125,3 +124,35 @@ No changes have been made to the existing BL1 tag. Formal approval status remain
 - CCB Session No. 2 minute recorded no quorum and no decisions adopted.
 
 **No tags were moved or deleted; formal CCB authorization is required for Paper 3 tag disposition.**
+
+## 9. Closeout reconciliation — 2026-12-31
+
+### Current repository reference
+
+- `main` and `origin/main` verified at `c9fe3945fec317e222cec914e710b2e52617f998` (merge of PR #26, 2026-12-31; after PR #24 `04d19f9746c02c9c425197ff5684055541ee9746` and PR #25 `5c605e81cd93fe83d646d35320919f7fb6bf620a`).
+- Gate Review No. 2 (31 December 2026) records BL1 as not approved; CCB Session No. 3 was convened on Issue #15 and its filed minute records no quorum at the time of filing. Approval status remains **Pending CCB Session No. 3 Quorum**.
+- The revised CI Register `docs/CWS-CIR-001_v1.1.md` is committed on this branch to resolve finding C-01 / F-15 and awaits CCB sign-off.
+
+### BL1 conditions — status at 2026-12-31
+
+| Condition | Status | Evidence / what remains |
+|---|---|---|
+| **C-01** Revised CI Register committed with corrected paths | **Pending revised CI Register commit / CCB sign-off** | `docs/CWS-CIR-001_v1.1.md` prepared from `src/SOURCE_MAP.md` and current `main` layout; old `docs/CWS-CIR-001_v1.0.docx` retained for history. Final CCB sign-off pending Issue #15 quorum. |
+| **C-02** DOC-004 and DOC-006 created and merged | **MET** (28 Dec 2026) | `docs/change_control/` exists (PR #12); `/src/SOURCE_MAP.md` merged via PR #23. Content follow-ups tracked under F-28 do not negate C-02. |
+| **C-03** Corrected baseline tag created by the CM | Pending CCB quorum authorization for re-tagging | No corrected tag created; existing `BL1` tag untouched. |
+| **C-04** BL1 Record completed for corrected tag | Pending corrected tag and CCB approval | Approval status and signatures remain pending Issue #15 quorum. |
+| **C-05** Retrospective review note and branch protection | **Partial** | Branch protection enabled 25 Dec 2026 and unchanged; seven retrospective review notes posted by `@Eyuel763` on 28 December 2026 covering PRs #3–#5 and #9–#12. Note: the PR #12 retrospective note is posted on PR #11 (placement noted), and a second non-author reviewer confirmation remains pending. |
+| **C-06** Register statuses updated after C-01 to C-05 | Pending C-01 to C-05 closure | No `BL1 Approved` status recorded while approval remains pending quorum. |
+
+### Final annotated tag SHA placeholders
+
+To be filled in immediately after CCB quorum authorizes re-tagging. Historical old SHAs are preserved for traceability.
+
+| Tag | Final annotated tag SHA (placeholder) | Historical old SHA / type | Notes |
+|---|---|---|---|
+| `BL1` | `TBD — to be filled immediately after CCB quorum authorizes re-tagging` | Annotated tag object `158c6506601dadf2e88929b08af70ab558f327b5` → target commit `f63ef2795e5e5d70a9c6daa828ab197c4226a1c0` (historical old `f63ef27`) | Existing tag untouched |
+| `BL2` | `TBD — to be filled immediately after CCB quorum authorizes re-tagging` | Lightweight → `492f5f42b5d411a5e79bc1b442bc6fe4fe456f3e` (historical old `492f5f4`) | Existing tag untouched |
+| `v1.0` | `TBD — to be filled immediately after CCB quorum authorizes re-tagging` | Lightweight → `f026484e46d28c9daa13144bc5a6741b66929b6b` (historical old `f026484`) | Existing tag untouched |
+| `v1.1` | `TBD — to be filled immediately after CCB quorum authorizes re-tagging` | Lightweight → `492f5f42b5d411a5e79bc1b442bc6fe4fe456f3e` (historical old `492f5f4`) | Existing tag untouched |
+
+**No tags were moved, created, or deleted in this update; final annotated tag SHAs remain placeholders pending Issue #15 quorum.**
