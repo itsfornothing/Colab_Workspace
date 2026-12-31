@@ -1,9 +1,10 @@
 import logging
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.core.mail import send_mail
 from django.utils import timezone
 from datetime import timedelta
 from django.conf import settings
+from django.utils.text import slugify
 from asgiref.sync import async_to_sync
 from channels.layers import get_channel_layer
  
@@ -20,11 +21,60 @@ logger = logging.getLogger(__name__)
 # Workspace                                                           #
 # ------------------------------------------------------------------ #
  
+MAX_SLUG_ATTEMPTS = 100
+
+
+def _build_slug_candidate(base: str, counter: int, max_len: int) -> str:
+    if counter == 1:
+        return base[:max_len]
+    suffix = f"-{counter}"
+    return f"{base[: max_len - len(suffix)]}{suffix}"
+
+
+def _generate_unique_slug(name: str, exclude_id=None) -> str:
+    """Generate a URL-safe unique slug for a Workspace within max_length=255."""
+    max_len = Workspace._meta.get_field("slug").max_length
+    base = (slugify(name) or "workspace")[:max_len]
+    qs = Workspace.objects.all()
+    if exclude_id is not None:
+        qs = qs.exclude(pk=exclude_id)
+    counter = 1
+    while True:
+        candidate = _build_slug_candidate(base, counter, max_len)
+        if not qs.filter(slug=candidate).exists():
+            return candidate
+        counter += 1
+
+
 def create_workspace_service(user, name: str, description: str = "") -> Workspace:
+    max_len = Workspace._meta.get_field("slug").max_length
+    base = (slugify(name) or "workspace")[:max_len]
+    counter = 1
+    last_error = None
+
     with transaction.atomic():
-        workspace = Workspace.objects.create(
-            name=name, description=description, owner=user
-        )
+        workspace = None
+        for _ in range(MAX_SLUG_ATTEMPTS):
+            candidate = _build_slug_candidate(base, counter, max_len)
+            counter += 1
+            if Workspace.objects.filter(slug=candidate).exists():
+                continue
+            try:
+                with transaction.atomic():
+                    workspace = Workspace.objects.create(
+                        name=name, slug=candidate, description=description, owner=user
+                    )
+                break
+            except IntegrityError as exc:
+                last_error = exc
+                logger.warning(
+                    "Slug collision on '%s' during workspace creation; retrying.",
+                    candidate,
+                )
+
+        if workspace is None:
+            raise last_error or IntegrityError("Unable to allocate unique workspace slug.")
+
         Membership.objects.create(user=user, workspace=workspace, role="owner")
         # Auto-create a #general channel
         channel = Channel.objects.create(
@@ -33,8 +83,68 @@ def create_workspace_service(user, name: str, description: str = "") -> Workspac
             created_by=user,
         )
         ChannelMembership.objects.create(user=user, channel=channel)
- 
+
     logger.info("Workspace %s created by %s", workspace.id, user)
+    return workspace
+
+
+def update_workspace_service(workspace: Workspace, **fields) -> Workspace:
+    """
+    Update workspace fields safely with slug normalization and uniqueness enforcement.
+
+    Policy:
+    - If `slug` is explicitly provided, normalize with slugify() and enforce uniqueness
+      (raise ValueError on empty/invalid or duplicate slug, never an unhandled IntegrityError).
+    - If `name` changes without an explicit `slug`, preserve the existing non-empty slug
+      for URL stability. If the workspace is a legacy row with a NULL/blank slug, backfill
+      a unique slug derived from its name.
+    """
+    name_provided = "name" in fields
+    slug_provided = "slug" in fields
+
+    for field in ("name", "description", "avatar_url"):
+        if field in fields:
+            setattr(workspace, field, fields[field])
+
+    if slug_provided:
+        raw_slug = fields["slug"]
+        if not isinstance(raw_slug, str):
+            raise ValueError("Slug must be a string.")
+        normalized = slugify(raw_slug.strip())
+        if not normalized:
+            raise ValueError("Slug must contain letters or numbers.")
+        max_len = Workspace._meta.get_field("slug").max_length
+        normalized = normalized[:max_len]
+        if Workspace.objects.exclude(pk=workspace.pk).filter(slug=normalized).exists():
+            raise ValueError("A workspace with this slug already exists.")
+        workspace.slug = normalized
+        try:
+            with transaction.atomic():
+                workspace.save()
+        except IntegrityError as exc:
+            raise ValueError("A workspace with this slug already exists.") from exc
+        return workspace
+
+    if name_provided and not workspace.slug:
+        max_len = Workspace._meta.get_field("slug").max_length
+        base = (slugify(workspace.name) or "workspace")[:max_len]
+        counter = 1
+        last_error = None
+        for _ in range(MAX_SLUG_ATTEMPTS):
+            candidate = _build_slug_candidate(base, counter, max_len)
+            counter += 1
+            if Workspace.objects.exclude(pk=workspace.pk).filter(slug=candidate).exists():
+                continue
+            workspace.slug = candidate
+            try:
+                with transaction.atomic():
+                    workspace.save()
+                return workspace
+            except IntegrityError as exc:
+                last_error = exc
+        raise last_error or IntegrityError("Unable to allocate unique workspace slug.")
+
+    workspace.save()
     return workspace
  
  

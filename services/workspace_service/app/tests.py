@@ -1,15 +1,18 @@
 import uuid
 from datetime import datetime, timedelta, timezone
+from unittest.mock import patch
 
 import jwt
 from django.conf import settings
 from django.contrib.auth.models import User
 from django.core.cache import cache
+from django.db import IntegrityError
 from django.test import TestCase
 from rest_framework.test import APIClient
 
 from .models import Channel, ChannelMembership, Membership, Workspace
 from .serializers import MembershipSerializer, WorkspaceSerializer
+from .services import create_workspace_service
 
 
 def _make_jwt(user_uuid: str, email: str = "test@example.com") -> str:
@@ -92,10 +95,12 @@ class WorkspaceAPITests(TestCase):
         self.assertEqual(resp.data["message"], "Workspace created.")
         ws_data = resp.data["workspace"]
         self.assertEqual(ws_data["name"], "Engineering")
+        self.assertEqual(ws_data["slug"], "engineering")
         self.assertEqual(ws_data["description"], "Core team")
         self.assertEqual(ws_data["member_count"], 1)
 
         ws = Workspace.objects.get(id=ws_data["id"])
+        self.assertEqual(ws.slug, "engineering")
         self.assertEqual(ws.owner, self.user)
         self.assertTrue(
             Membership.objects.filter(user=self.user, workspace=ws, role="owner").exists()
@@ -104,6 +109,126 @@ class WorkspaceAPITests(TestCase):
         self.assertTrue(
             ChannelMembership.objects.filter(user=self.user, channel=general).exists()
         )
+
+    def test_create_workspace_unique_slug_collision(self):
+        client = self._auth_client()
+        r1 = client.post("/api/workspaces/", {"name": "Engineering"}, format="json")
+        r2 = client.post("/api/workspaces/", {"name": "Engineering"}, format="json")
+        r3 = client.post("/api/workspaces/", {"name": "Engineering"}, format="json")
+
+        self.assertEqual(r1.status_code, 201)
+        self.assertEqual(r2.status_code, 201)
+        self.assertEqual(r3.status_code, 201)
+
+        self.assertEqual(r1.data["workspace"]["slug"], "engineering")
+        self.assertEqual(r2.data["workspace"]["slug"], "engineering-2")
+        self.assertEqual(r3.data["workspace"]["slug"], "engineering-3")
+
+    def test_create_workspace_slug_fallback_for_symbols(self):
+        client = self._auth_client()
+        r1 = client.post("/api/workspaces/", {"name": "!!!"}, format="json")
+        r2 = client.post("/api/workspaces/", {"name": "@@@"}, format="json")
+
+        self.assertEqual(r1.status_code, 201)
+        self.assertEqual(r2.status_code, 201)
+        self.assertEqual(r1.data["workspace"]["slug"], "workspace")
+        self.assertEqual(r2.data["workspace"]["slug"], "workspace-2")
+
+    def test_create_workspace_retries_on_integrity_error_race(self):
+        original_create = Workspace.objects.create
+        calls = {"count": 0}
+
+        def flaky_create(*args, **kwargs):
+            calls["count"] += 1
+            if calls["count"] == 1:
+                raise IntegrityError("duplicate key value violates unique constraint")
+            return original_create(*args, **kwargs)
+
+        with patch.object(Workspace.objects, "create", side_effect=flaky_create):
+            ws = create_workspace_service(self.user, "Engineering", "Race test")
+
+        self.assertEqual(calls["count"], 2)
+        self.assertEqual(ws.slug, "engineering-2")
+
+    def test_patch_workspace_rename_preserves_existing_slug(self):
+        client = self._auth_client()
+        created = client.post("/api/workspaces/", {"name": "Engineering"}, format="json")
+        ws_id = created.data["workspace"]["id"]
+
+        resp = client.patch(
+            f"/api/workspaces/{ws_id}/",
+            {"name": "Platform Engineering"},
+            format="json",
+        )
+        self.assertEqual(resp.status_code, 200, resp.data)
+        self.assertEqual(resp.data["name"], "Platform Engineering")
+        self.assertEqual(resp.data["slug"], "engineering")
+
+    def test_patch_workspace_rename_backfills_null_slug(self):
+        ws = self._create_workspace(owner=self.user, name="Legacy WS")
+        self.assertIsNone(ws.slug)
+        client = self._auth_client()
+
+        resp = client.patch(
+            f"/api/workspaces/{ws.id}/",
+            {"name": "Modernized WS"},
+            format="json",
+        )
+        self.assertEqual(resp.status_code, 200, resp.data)
+        self.assertEqual(resp.data["slug"], "modernized-ws")
+
+    def test_patch_workspace_explicit_slug_normalized_and_unique(self):
+        client = self._auth_client()
+        w1 = client.post("/api/workspaces/", {"name": "Alpha"}, format="json").data["workspace"]
+        w2 = client.post("/api/workspaces/", {"name": "Beta"}, format="json").data["workspace"]
+
+        # Valid explicit slug gets normalized
+        ok_resp = client.patch(
+            f"/api/workspaces/{w2['id']}/",
+            {"slug": "  Beta Team!  "},
+            format="json",
+        )
+        self.assertEqual(ok_resp.status_code, 200, ok_resp.data)
+        self.assertEqual(ok_resp.data["slug"], "beta-team")
+
+        # Duplicate explicit slug returns 400 (not 500)
+        dup_resp = client.patch(
+            f"/api/workspaces/{w2['id']}/",
+            {"slug": w1["slug"]},
+            format="json",
+        )
+        self.assertEqual(dup_resp.status_code, 400)
+
+        # Empty/invalid slug returns 400
+        bad_resp = client.patch(
+            f"/api/workspaces/{w2['id']}/",
+            {"slug": "!!!"},
+            format="json",
+        )
+        self.assertEqual(bad_resp.status_code, 400)
+
+    def test_patch_workspace_slug_integrity_error_returns_400(self):
+        client = self._auth_client()
+        ws_id = client.post("/api/workspaces/", {"name": "Gamma"}, format="json").data["workspace"]["id"]
+
+        with patch.object(Workspace, "save", side_effect=IntegrityError("slug conflict")):
+            resp = client.patch(
+                f"/api/workspaces/{ws_id}/",
+                {"slug": "gamma-new"},
+                format="json",
+            )
+        self.assertEqual(resp.status_code, 400)
+
+    def test_patch_workspace_invalid_name_returns_400(self):
+        client = self._auth_client()
+        ws_id = client.post("/api/workspaces/", {"name": "Delta"}, format="json").data["workspace"]["id"]
+        for bad_name in ["", "   ", 123, "x" * 256]:
+            resp = client.patch(
+                f"/api/workspaces/{ws_id}/",
+                {"name": bad_name},
+                format="json",
+            )
+            self.assertEqual(resp.status_code, 400, f"Expected 400 for name={bad_name!r}")
 
     def test_create_workspace_validation_errors(self):
         client = self._auth_client()
