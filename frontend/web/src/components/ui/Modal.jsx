@@ -1,8 +1,10 @@
-import { useEffect } from 'react';
+import { useEffect, useId } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
 
 export default function Modal({ open, onClose, title, children, maxWidth = 'max-w-lg' }) {
+  const titleId = useId();
+
   useEffect(() => {
     const handler = (e) => e.key === 'Escape' && onClose();
     if (open) document.addEventListener('keydown', handler);
@@ -12,7 +14,12 @@ export default function Modal({ open, onClose, title, children, maxWidth = 'max-
   return (
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={title ? titleId : undefined}
+        >
           {/* Overlay */}
           <motion.div
             className="absolute inset-0 bg-black/50 backdrop-blur-sm"
@@ -30,9 +37,10 @@ export default function Modal({ open, onClose, title, children, maxWidth = 'max-
             transition={{ duration: 0.2, ease: 'easeOut' }}
           >
             <div className="flex items-center justify-between mb-6">
-              {title && <h2 className="text-h2">{title}</h2>}
+              {title && <h2 id={titleId} className="text-h2">{title}</h2>}
               <button
                 onClick={onClose}
+                aria-label="Close modal"
                 className="ml-auto p-1.5 rounded-md hover:bg-bg-panel text-[var(--color-text-hint)] hover:text-[var(--color-text-body)] transition-colors"
               >
                 <X size={18} />

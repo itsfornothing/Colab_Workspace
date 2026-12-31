@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
+import { getApiErrorMessage } from '@/lib/apiError';
 import { useAuth } from '@/hooks/useAuth';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
@@ -40,7 +41,7 @@ export default function RegisterPage() {
       toast.success('Account created! Please verify your email.');
       navigate('/login');
     } catch (err) {
-      setError(err?.response?.data?.detail || err?.response?.data?.email?.[0] || 'Registration failed');
+      setError(getApiErrorMessage(err, 'Registration failed'));
     } finally {
       setLoading(false);
     }
@@ -88,9 +89,10 @@ export default function RegisterPage() {
 
             {/* Password + strength */}
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-[var(--color-text-body)]">Password</label>
+              <label htmlFor="register-password" className="text-sm font-medium text-[var(--color-text-body)]">Password</label>
               <div className="relative">
                 <input
+                  id="register-password"
                   type={showPw ? 'text' : 'password'}
                   placeholder="Min. 8 characters"
                   value={form.password}
@@ -98,7 +100,12 @@ export default function RegisterPage() {
                   required
                   className="w-full h-11 px-3.5 pr-10 rounded-md text-[15px] bg-bg-elevated border border-[var(--color-border)] focus:border-[var(--color-border-focus)] focus:ring-2 focus:ring-primary/15 outline-none text-[var(--color-text-heading)] placeholder:text-[var(--color-text-hint)]"
                 />
-                <button type="button" onClick={() => setShowPw(!showPw)} className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--color-text-hint)]">
+                <button
+                  type="button"
+                  onClick={() => setShowPw(!showPw)}
+                  aria-label={showPw ? 'Hide password' : 'Show password'}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--color-text-hint)]"
+                >
                   {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </div>
@@ -116,8 +123,9 @@ export default function RegisterPage() {
 
             {/* Confirm password */}
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-[var(--color-text-body)]">Confirm password</label>
+              <label htmlFor="register-confirm-password" className="text-sm font-medium text-[var(--color-text-body)]">Confirm password</label>
               <input
+                id="register-confirm-password"
                 type="password"
                 placeholder="Repeat password"
                 value={form.confirm}

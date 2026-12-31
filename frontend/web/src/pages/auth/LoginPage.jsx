@@ -44,9 +44,14 @@ export default function LoginPage() {
       toast.success('Welcome back!');
       navigate('/workspaces');
     } catch (err) {
-      const errorMsg = err?.response?.data?.detail || 
-                       err?.response?.data?.message || 
-                       'Invalid email or password';
+      const responseData = err?.response?.data;
+      const errorMsg =
+        responseData?.error ||
+        responseData?.detail ||
+        responseData?.message ||
+        (err?.response
+          ? 'Sign-in failed. Please try again.'
+          : 'Unable to reach the server. Please try again.');
       setError(errorMsg);
       toast.error(errorMsg);
     } finally {

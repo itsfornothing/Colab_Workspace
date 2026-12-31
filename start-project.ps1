@@ -1,4 +1,4 @@
-#!/usr/bin/env pwsh
+﻿#!/usr/bin/env pwsh
 # Colab Workspace Project Startup Script
 # Author: Ekram Tofik
 # Date: December 2024
@@ -19,6 +19,170 @@ function Test-PortInUse {
     param([int]$Port)
     $connections = Get-NetTCPConnection -LocalPort $Port -ErrorAction SilentlyContinue
     return $null -ne $connections
+}
+
+# Derive the published gateway host ports from the actual Compose configuration.
+function Get-GatewayPublishedPorts {
+    param([Parameter(Mandatory = $true)][string]$ComposePath)
+
+    if (-not (Test-Path -LiteralPath $ComposePath)) {
+        throw "Compose file not found: $ComposePath"
+    }
+
+    $lines = @(Get-Content -LiteralPath $ComposePath)
+    $gatewayLineIndex = -1
+
+    for ($i = 0; $i -lt $lines.Count; $i++) {
+        if ($lines[$i] -match '^  gateway:\s*(?:#.*)?$') {
+            $gatewayLineIndex = $i
+            break
+        }
+    }
+
+    if ($gatewayLineIndex -lt 0) {
+        throw "Could not find the gateway service in docker-compose.yml."
+    }
+
+    $httpPort = $null
+    $httpsPort = $null
+    $foundPortsBlock = $false
+
+    for ($i = $gatewayLineIndex + 1; $i -lt $lines.Count; $i++) {
+        $line = $lines[$i]
+
+        if ($line -match '^\s*$' -or $line -match '^\s*#') {
+            continue
+        }
+
+        if ($line -match '^\S' -or $line -match '^  \S') {
+            break
+        }
+
+        if ($line -match '^(\s+)ports:\s*(?:#.*)?$') {
+            $foundPortsBlock = $true
+            $portsIndent = $Matches[1].Length
+
+            for ($j = $i + 1; $j -lt $lines.Count; $j++) {
+                $portLine = $lines[$j]
+
+                if ($portLine -match '^\s*$' -or $portLine -match '^\s*#') {
+                    continue
+                }
+
+                $portIndent = ([regex]::Match($portLine, '^\s*')).Length
+                if ($portIndent -le $portsIndent) {
+                    break
+                }
+
+                if ($portLine -notmatch '^\s*-\s*(.+?)\s*(?:#.*)?$') {
+                    continue
+                }
+
+                $entry = $Matches[1].Trim().Trim([char]39).Trim([char]34)
+                if ($entry -match '(?:^|:)(\d+):(\d+)$') {
+                    $publishedPort = [int]$Matches[1]
+                    $targetPort = [int]$Matches[2]
+
+                    if ($targetPort -eq 80) {
+                        if ($null -ne $httpPort -and $httpPort -ne $publishedPort) {
+                            throw "Ambiguous gateway HTTP host port mapping in docker-compose.yml."
+                        }
+                        $httpPort = $publishedPort
+                    }
+                    elseif ($targetPort -eq 443) {
+                        if ($null -ne $httpsPort -and $httpsPort -ne $publishedPort) {
+                            throw "Ambiguous gateway HTTPS host port mapping in docker-compose.yml."
+                        }
+                        $httpsPort = $publishedPort
+                    }
+                }
+            }
+            break
+        }
+    }
+
+    if (-not $foundPortsBlock -or $null -eq $httpsPort) {
+        throw "Could not determine the gateway HTTPS host port (container port 443) from docker-compose.yml."
+    }
+
+    return [pscustomobject]@{
+        HttpPort = $httpPort
+        HttpsPort = $httpsPort
+    }
+}
+
+# Update only VITE_API_URL in the frontend .env without exposing its contents.
+function Update-FrontendEnvFile {
+    param(
+        [Parameter(Mandatory = $true)][string]$EnvPath,
+        [Parameter(Mandatory = $true)][string]$GatewayUrl
+    )
+
+    $newLine = "VITE_API_URL=$GatewayUrl"
+    $created = -not (Test-Path -LiteralPath $EnvPath)
+    $inputLines = @()
+    $existingContent = ""
+
+    if (-not $created) {
+        $inputLines = @(Get-Content -LiteralPath $EnvPath -Encoding UTF8)
+        $existingContent = [System.IO.File]::ReadAllText($EnvPath)
+    }
+
+    $resultLines = New-Object System.Collections.Generic.List[string]
+    $seen = $false
+    $duplicatesRemoved = 0
+
+    foreach ($line in $inputLines) {
+        if ($line -match '^\s*VITE_API_URL\s*=') {
+            if (-not $seen) {
+                $resultLines.Add($newLine)
+                $seen = $true
+            }
+            else {
+                $duplicatesRemoved++
+            }
+        }
+        else {
+            $resultLines.Add($line)
+        }
+    }
+
+    if (-not $seen) {
+        $resultLines.Add($newLine)
+    }
+
+    $newline = [Environment]::NewLine
+    if ($existingContent -match "`r`n") {
+        $newline = "`r`n"
+    }
+    elseif ($existingContent -match "`n") {
+        $newline = "`n"
+    }
+
+    $newContent = ($resultLines -join $newline)
+    if ($resultLines.Count -gt 0) {
+        $newContent += $newline
+    }
+
+    $changed = $created -or ($duplicatesRemoved -gt 0) -or ($newContent -ne $existingContent)
+
+    $parent = Split-Path -Parent $EnvPath
+    if ($parent -and -not (Test-Path -LiteralPath $parent)) {
+        New-Item -ItemType Directory -Path $parent -Force | Out-Null
+    }
+
+    $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+    [System.IO.File]::WriteAllText($EnvPath, $newContent, $utf8NoBom)
+
+    return [pscustomobject]@{
+        Created = $created
+        Changed = $changed
+        DuplicatesRemoved = $duplicatesRemoved
+    }
+}
+
+if ($MyInvocation.InvocationName -eq '.') {
+    return
 }
 
 Write-Host "Step 1: Checking Prerequisites..." -ForegroundColor Yellow
@@ -62,11 +226,33 @@ if (Test-CommandExists npm) {
     exit 1
 }
 
+$composePath = Join-Path $PSScriptRoot "docker-compose.yml"
+try {
+    $gatewayPorts = Get-GatewayPublishedPorts -ComposePath $composePath
+    $gatewayHttpsUrl = "https://localhost:$($gatewayPorts.HttpsPort)"
+} catch {
+    Write-Host "✗ Could not determine the gateway HTTPS endpoint from docker-compose.yml" -ForegroundColor Red
+    Write-Host "  $($_.Exception.Message)" -ForegroundColor Yellow
+    exit 1
+}
+
 Write-Host ""
 Write-Host "Step 2: Checking if ports are available..." -ForegroundColor Yellow
 Write-Host ""
 
-$ports = @(5173, 8000, 8001, 8002, 8003, 8004, 8005, 8081, 6379, 9200)
+$ports = @(
+    5173,
+    $gatewayPorts.HttpPort,
+    $gatewayPorts.HttpsPort,
+    8000,
+    8001,
+    8002,
+    8003,
+    8004,
+    8005,
+    6379,
+    9200
+) | Where-Object { $null -ne $_ } | Select-Object -Unique
 $portsInUse = @()
 
 foreach ($port in $ports) {
@@ -94,15 +280,23 @@ Write-Host ""
 Write-Host "Step 3: Setting up Frontend..." -ForegroundColor Yellow
 Write-Host ""
 
-# Check if frontend .env exists
-$frontendEnvPath = "frontend\web\.env"
-if (Test-Path $frontendEnvPath) {
-    Write-Host "✓ Frontend .env file exists" -ForegroundColor Green
-} else {
-    Write-Host "⚠ Creating frontend .env file..." -ForegroundColor Yellow
-    $envContent = "VITE_API_URL=http://localhost:8000"
-    Set-Content -Path $frontendEnvPath -Value $envContent
-    Write-Host "✓ Frontend .env file created" -ForegroundColor Green
+# Ensure the frontend .env targets the actual HTTPS gateway endpoint.
+$frontendEnvPath = Join-Path $PSScriptRoot "frontend\web\.env"
+try {
+    $envUpdate = Update-FrontendEnvFile -EnvPath $frontendEnvPath -GatewayUrl $gatewayHttpsUrl
+    if ($envUpdate.Created) {
+        Write-Host "✓ Frontend .env file created with VITE_API_URL=$gatewayHttpsUrl" -ForegroundColor Green
+    }
+    elseif ($envUpdate.Changed) {
+        Write-Host "✓ Updated VITE_API_URL in frontend .env to $gatewayHttpsUrl" -ForegroundColor Green
+    }
+    else {
+        Write-Host "✓ Frontend .env already points VITE_API_URL at $gatewayHttpsUrl" -ForegroundColor Green
+    }
+} catch {
+    Write-Host "✗ Could not update frontend .env" -ForegroundColor Red
+    Write-Host "  $($_.Exception.Message)" -ForegroundColor Yellow
+    exit 1
 }
 
 # Check if node_modules exists
@@ -186,7 +380,12 @@ Write-Host "  Chat Service:          http://localhost:8002" -ForegroundColor Whi
 Write-Host "  Collaboration Service: http://localhost:8003" -ForegroundColor White
 Write-Host "  Media Service:         http://localhost:8004" -ForegroundColor White
 Write-Host "  Notification Service:  http://localhost:8005" -ForegroundColor White
-Write-Host "  Gateway:               http://localhost:8081" -ForegroundColor White
+if ($null -ne $gatewayPorts.HttpPort) {
+    Write-Host "  Gateway:               http://localhost:$($gatewayPorts.HttpPort) (HTTPS: $gatewayHttpsUrl)" -ForegroundColor White
+}
+else {
+    Write-Host "  Gateway:               HTTPS: $gatewayHttpsUrl" -ForegroundColor White
+}
 Write-Host ""
 
 Write-Host "Next Steps:" -ForegroundColor Yellow

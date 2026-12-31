@@ -4,13 +4,12 @@ import { useQuery } from '@tanstack/react-query';
 import videoCallService from '@/lib/videoCallService';
 import { useAuth } from '@/hooks/useAuth';
 import { useWebSocket } from '@/hooks/useWebSocket';
+import { callRoomWsPath, resolveRuntimeWsUrl } from '@/lib/wsUrls';
 import { useCallLifecycle } from '@/hooks/useCallLifecycle';
 import { useCallStore } from '@/stores/callStore';
 import PreCallLobby from '@/components/calls/PreCallLobby';
 import VideoCallContainer from '@/components/calls/VideoCallContainer';
 import toast from 'react-hot-toast';
-
-const WS_BASE = import.meta.env.VITE_WS_URL || 'ws://localhost:8000';
 
 /**
  * CallRoomPage — refactored to use VideoCallContainer (Task 18.1).
@@ -57,7 +56,7 @@ export default function CallRoomPage() {
 
   // ── WebSocket for room-level signaling ────────────────────────────────
   const { send } = useWebSocket({
-    url: `${WS_BASE}/ws/calls/${roomId}/`,
+    url: resolveRuntimeWsUrl(callRoomWsPath(roomId)),
     enabled: joined,
     onMessage: {
       user_joined:     handleUserJoined,

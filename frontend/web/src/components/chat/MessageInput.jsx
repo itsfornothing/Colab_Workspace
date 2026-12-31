@@ -48,7 +48,7 @@ export default function MessageInput({ onSend, onTyping, disabled, placeholder =
           {files.map((f, i) => (
             <div key={i} className="flex items-center gap-1.5 px-2 py-1 bg-bg-elevated rounded-lg border border-[var(--color-border)] text-xs">
               📎 {f.name}
-              <button onClick={() => removeFile(i)} className="text-[var(--color-text-hint)] hover:text-danger">
+              <button onClick={() => removeFile(i)} aria-label={`Remove ${f.name}`} className="text-[var(--color-text-hint)] hover:text-danger">
                 <X size={12} />
               </button>
             </div>
@@ -70,6 +70,7 @@ export default function MessageInput({ onSend, onTyping, disabled, placeholder =
         <input ref={fileRef} type="file" multiple className="hidden" onChange={handleFiles} />
 
         <textarea
+          aria-label="Message"
           value={text}
           onChange={handleChange}
           onKeyDown={handleKeyDown}
@@ -82,6 +83,7 @@ export default function MessageInput({ onSend, onTyping, disabled, placeholder =
 
         <button
           onClick={submit}
+          aria-label="Send message"
           disabled={disabled || (!text.trim() && files.length === 0)}
           className={clsx(
             'p-1.5 rounded-lg transition-colors shrink-0',

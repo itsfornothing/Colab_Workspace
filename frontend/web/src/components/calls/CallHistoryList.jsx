@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Clock, Users, Download, Phone, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Clock, Users, Download, Phone, ChevronLeft, ChevronRight, AlertCircle } from 'lucide-react';
 import { format, formatDistanceToNow, formatDuration, intervalToDuration } from 'date-fns';
 import api from '@/lib/axiosClient';
 import Avatar from '@/components/ui/Avatar';
@@ -13,7 +13,12 @@ export default function CallHistoryList() {
   const [page, setPage] = useState(1);
   const itemsPerPage = 20;
 
-  const { data: callHistory = [], isLoading } = useQuery({
+  const {
+    data: callHistory = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
     queryKey: ['call-history', workspaceId, page],
     queryFn: async () => {
       const params = new URLSearchParams({
@@ -77,6 +82,19 @@ export default function CallHistoryList() {
         {[1, 2, 3, 4, 5].map((i) => (
           <Skeleton key={i} className="h-24 rounded-xl" />
         ))}
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="text-center py-16 text-[var(--color-text-hint)]" role="alert">
+        <AlertCircle size={40} className="mx-auto mb-3 text-danger opacity-70" />
+        <p className="font-medium text-[var(--color-text-heading)]">Failed to load call history</p>
+        <p className="text-sm mt-1">The calls service may be unavailable. Please try again.</p>
+        <Button variant="outline" size="sm" className="mt-4" onClick={() => refetch()}>
+          Retry
+        </Button>
       </div>
     );
   }

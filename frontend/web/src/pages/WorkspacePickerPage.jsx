@@ -5,12 +5,15 @@ import { Plus, Users, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import toast from 'react-hot-toast';
 import api from '@/lib/axiosClient';
+import { getApiErrorMessage } from '@/lib/apiError';
 import { useWorkspaceStore } from '@/stores/workspaceStore';
 import Avatar from '@/components/ui/Avatar';
 import Button from '@/components/ui/Button';
 import Skeleton from '@/components/ui/Skeleton';
 import Modal from '@/components/ui/Modal';
 import Input from '@/components/ui/Input';
+
+const EMPTY_WORKSPACES = [];
 
 export default function WorkspacePickerPage() {
   const navigate = useNavigate();
@@ -24,7 +27,14 @@ export default function WorkspacePickerPage() {
   const [validationError, setValidationError] = useState('');
 
   // Fetch workspaces
-  const { data: workspaces = [], isLoading, error: fetchError } = useQuery({
+  const {
+    data: workspaces = EMPTY_WORKSPACES,
+    isLoading,
+    isError: workspacesError,
+    error: workspacesQueryError,
+    refetch: refetchWorkspaces,
+    isFetching: isRefetchingWorkspaces,
+  } = useQuery({
     queryKey: ['workspaces'],
     queryFn: async () => {
       const { data } = await api.get('/api/workspaces/list/');
@@ -34,7 +44,9 @@ export default function WorkspacePickerPage() {
   });
 
   useEffect(() => {
-    if (workspaces.length) setWorkspaces(workspaces);
+    if (workspaces !== EMPTY_WORKSPACES) {
+      setWorkspaces(workspaces);
+    }
   }, [workspaces, setWorkspaces]);
 
   // Switch workspace mutation
@@ -65,7 +77,7 @@ export default function WorkspacePickerPage() {
       navigate(`/w/${confirmedWorkspaceId}/home`);
       return true;
     } catch (err) {
-      const errorMsg = err?.response?.data?.detail || 'Failed to switch workspace';
+      const errorMsg = getApiErrorMessage(err, 'Failed to switch workspace');
       toast.error(errorMsg);
       return false;
     } finally {
@@ -93,7 +105,7 @@ export default function WorkspacePickerPage() {
       }
     },
     onError: (err) => {
-      const errorMsg = err?.response?.data?.detail || 'Failed to create workspace';
+      const errorMsg = getApiErrorMessage(err, 'Failed to create workspace');
       setValidationError(errorMsg);
       toast.error(errorMsg);
     },
@@ -150,14 +162,26 @@ export default function WorkspacePickerPage() {
         </div>
 
         {/* Error state */}
-        {fetchError && (
-          <div role="alert" className="mb-6 p-4 rounded-lg bg-danger/10 border border-danger/20 text-danger flex items-start gap-3">
+        {workspacesError && (
+          <div
+            role="alert"
+            className="mb-6 p-4 rounded-lg bg-danger/10 border border-danger/20 text-danger flex items-start gap-3"
+          >
             <AlertCircle size={20} className="flex-shrink-0 mt-0.5" />
             <div>
               <p className="font-medium">Failed to load workspaces</p>
               <p className="text-sm mt-1 opacity-90">
-                {fetchError?.response?.data?.detail || 'Please try again later'}
+                {getApiErrorMessage(workspacesQueryError, 'Please try again later')}
               </p>
+              <Button
+                variant="outline"
+                size="sm"
+                className="mt-3"
+                onClick={() => refetchWorkspaces()}
+                disabled={isRefetchingWorkspaces}
+              >
+                Retry
+              </Button>
             </div>
           </div>
         )}
@@ -169,7 +193,7 @@ export default function WorkspacePickerPage() {
               <Skeleton key={i} className="h-28 rounded-xl" />
             ))}
           </div>
-        ) : (
+        ) : workspacesError ? null : (
           <>
             {/* Workspace list */}
             {workspaces.length > 0 ? (
@@ -291,11 +315,14 @@ export default function WorkspacePickerPage() {
 
           {/* Workspace description */}
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="workspace-description" className="text-sm font-medium text-[var(--color-text-body)]">
+            <label
+              htmlFor="workspace-picker-description"
+              className="text-sm font-medium text-[var(--color-text-body)]"
+            >
               Description (optional)
             </label>
             <textarea
-              id="workspace-description"
+              id="workspace-picker-description"
               placeholder="What is this workspace for?"
               value={workspaceDescription}
               onChange={(e) => setWorkspaceDescription(e.target.value)}

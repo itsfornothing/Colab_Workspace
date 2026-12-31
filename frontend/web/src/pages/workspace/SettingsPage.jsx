@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { useQuery, useMutation } from '@tanstack/react-query';
-import { Save, Trash2, AlertTriangle } from 'lucide-react';
+import { Save, Trash2, AlertTriangle, AlertCircle } from 'lucide-react';
 import api from '@/lib/axiosClient';
+import { getApiErrorMessage } from '@/lib/apiError';
 import { useAuth } from '@/hooks/useAuth';
 import { useWorkspaceStore } from '@/stores/workspaceStore';
 import Button from '@/components/ui/Button';
@@ -20,11 +21,17 @@ export default function SettingsPage() {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState('');
 
-  const { data: ws, isLoading } = useQuery({
+  const {
+    data: ws,
+    isLoading,
+    isError: workspaceError,
+    error: workspaceQueryError,
+    refetch: refetchWorkspace,
+  } = useQuery({
     queryKey: ['workspace-detail', workspaceId],
     queryFn: async () => {
       const { data } = await api.get(`/api/workspaces/${workspaceId}/`);
-      setName(data.name);
+      setName(data.name || '');
       setDescription(data.description || '');
       return data;
     },
@@ -34,13 +41,13 @@ export default function SettingsPage() {
   const updateMutation = useMutation({
     mutationFn: () => api.patch(`/api/workspaces/${workspaceId}/`, { name, description }),
     onSuccess: () => toast.success('Settings saved'),
-    onError: () => toast.error('Failed to save settings'),
+    onError: (err) => toast.error(getApiErrorMessage(err, 'Failed to save settings')),
   });
 
   const deleteMutation = useMutation({
     mutationFn: () => api.delete(`/api/workspaces/${workspaceId}/`),
     onSuccess: () => { window.location.href = '/workspaces'; },
-    onError: () => toast.error('Failed to delete workspace'),
+    onError: (err) => toast.error(getApiErrorMessage(err, 'Failed to delete workspace')),
   });
 
   if (isLoading) {
@@ -49,6 +56,27 @@ export default function SettingsPage() {
         <Skeleton className="h-8 w-48" />
         <Skeleton className="h-12 rounded-xl" />
         <Skeleton className="h-24 rounded-xl" />
+      </div>
+    );
+  }
+
+  if (workspaceError) {
+    return (
+      <div className="max-w-2xl mx-auto p-6 lg:p-8">
+        <h1 className="text-h1 mb-8">Workspace Settings</h1>
+        <div
+          className="bg-bg-elevated rounded-xl border border-[var(--color-border)] py-16 px-6 text-center text-[var(--color-text-hint)]"
+          role="alert"
+        >
+          <AlertCircle size={36} className="mx-auto mb-3 text-danger opacity-70" />
+          <p className="font-medium text-[var(--color-text-heading)]">Failed to load workspace settings</p>
+          <p className="text-sm mt-1">
+            {getApiErrorMessage(workspaceQueryError, 'Please try again.')}
+          </p>
+          <Button variant="outline" size="sm" className="mt-4" onClick={() => refetchWorkspace()}>
+            Retry
+          </Button>
+        </div>
       </div>
     );
   }
@@ -67,8 +95,9 @@ export default function SettingsPage() {
             onChange={(e) => setName(e.target.value)}
           />
           <div>
-            <label className="block text-sm font-medium text-[var(--color-text-body)] mb-1.5">Description</label>
+            <label htmlFor="workspace-description" className="block text-sm font-medium text-[var(--color-text-body)] mb-1.5">Description</label>
             <textarea
+              id="workspace-description"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={3}

@@ -20,8 +20,14 @@
 
 import axios from 'axios';
 import { getTokens, setTokens, clearTokens } from './tokenStorage';
+import { getRuntimeEnv } from './runtimeEnv';
+import { resolveApiBaseUrl } from './apiBaseUrl';
 
-const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+const runtimeEnv = getRuntimeEnv();
+const BASE_URL = resolveApiBaseUrl({
+  isDev: Boolean(runtimeEnv?.DEV),
+  configuredUrl: runtimeEnv?.VITE_API_URL,
+});
 
 // ── Axios instance ────────────────────────────────────────────────
 const api = axios.create({

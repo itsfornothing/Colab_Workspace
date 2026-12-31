@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 import { X, CheckCheck } from 'lucide-react';
 import { motion } from 'framer-motion';
 import api from '@/lib/axiosClient';
@@ -9,7 +9,6 @@ import NotificationItem from './NotificationItem';
 export default function NotificationPanel() {
   const { notifications, markRead, markAllRead } = useNotificationStore();
   const { toggleNotifPanel } = useUiStore();
-  const qc = useQueryClient();
 
   const readMutation = useMutation({
     mutationFn: (id) => api.post(`/api/notifications/${id}/read/`),
@@ -17,7 +16,7 @@ export default function NotificationPanel() {
   });
 
   const readAllMutation = useMutation({
-    mutationFn: () => api.post('/api/notifications/read-all/'),
+    mutationFn: () => api.post('/api/notifications/mark-all-read/'),
     onSuccess: () => markAllRead(),
   });
 
@@ -42,6 +41,7 @@ export default function NotificationPanel() {
           </button>
           <button
             onClick={toggleNotifPanel}
+            aria-label="Close notifications"
             className="p-1.5 rounded-lg hover:bg-bg-panel text-[var(--color-text-hint)]"
           >
             <X size={16} />

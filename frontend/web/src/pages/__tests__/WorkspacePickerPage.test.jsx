@@ -75,6 +75,8 @@ beforeEach(() => {
 });
 
 describe('WorkspacePickerPage', () => {
+  // ---- CR-001 validation and switching tests (main branch) ----
+
   test('loads and displays workspaces from the existing list endpoint', async () => {
     api.get.mockResolvedValueOnce({ data: workspaces });
 
@@ -158,7 +160,6 @@ describe('WorkspacePickerPage', () => {
     expect(card).toHaveAttribute('aria-busy', 'true');
     expect(screen.getByLabelText('Switching workspace')).toBeInTheDocument();
 
-    // Duplicate selection is ignored while the switch is pending.
     fireEvent.click(card);
     fireEvent.click(otherCard);
     expect(api.post).toHaveBeenCalledTimes(1);
@@ -229,7 +230,6 @@ describe('WorkspacePickerPage', () => {
     expect(submitButton.querySelector('.spinner')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Create new workspace/i })).toBeDisabled();
 
-    // Resubmitting the form while pending must not trigger a duplicate create request.
     fireEvent.submit(form);
     expect(api.post).toHaveBeenCalledTimes(1);
 
@@ -305,6 +305,123 @@ describe('WorkspacePickerPage', () => {
     expect(api.post).toHaveBeenCalledWith('/api/workspaces/', {
       name: 'Duplicate',
       description: '',
+    });
+  });
+
+  // ---- Gateway / accessibility / error-shape tests (feature branch) ----
+
+  test('renders workspaces returned by the list endpoint', async () => {
+    api.get.mockResolvedValue({
+      data: [
+        {
+          id: 'ws-1',
+          name: 'Existing Workspace',
+          member_count: 3,
+          role: 'admin',
+        },
+      ],
+    });
+    renderPage();
+
+    expect(await screen.findByText('Existing Workspace')).toBeInTheDocument();
+    expect(screen.getByText('3 members')).toBeInTheDocument();
+  });
+
+  test('extracts backend error/detail/message shapes when workspace creation fails', async () => {
+    api.get.mockResolvedValue({ data: [] });
+    api.post.mockRejectedValue({
+      response: {
+        data: { name: ['Workspace name is already taken.'] },
+      },
+    });
+
+    renderPage();
+    const nameInput = await openCreateModal();
+    fireEvent.change(nameInput, {
+      target: { value: 'Duplicate' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /^Create workspace$/i }));
+
+    expect(
+      await screen.findByText('Workspace name is already taken.'),
+    ).toBeInTheDocument();
+    await waitFor(() => {
+      expect(toast.error).toHaveBeenCalledWith('Workspace name is already taken.');
+    });
+  });
+
+  test('shows a retryable error state instead of the empty state when loading workspaces fails', async () => {
+    let fail = true;
+    api.get.mockImplementation(() =>
+      fail
+        ? Promise.reject({ response: { data: { error: 'Workspace listing failed.' } } })
+        : Promise.resolve({
+            data: [
+              {
+                id: 'ws-recovered',
+                name: 'Recovered Workspace',
+                member_count: 1,
+                role: 'member',
+              },
+            ],
+          }),
+    );
+    renderPage();
+
+    expect(
+      await screen.findByText('Workspace listing failed.', {}, { timeout: 8000 }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+    expect(screen.queryByText('No workspaces yet')).not.toBeInTheDocument();
+
+    fail = false;
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+
+    expect(await screen.findByText('Recovered Workspace')).toBeInTheDocument();
+    expect(screen.queryByText('Workspace listing failed.')).not.toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  test('associates the create-workspace description label with its textarea', async () => {
+    api.get.mockResolvedValue({ data: [] });
+    renderPage();
+    await openCreateModal();
+
+    const description = screen.getByLabelText('Description (optional)');
+    expect(description.tagName).toBe('TEXTAREA');
+    expect(description).toHaveAttribute('id', 'workspace-picker-description');
+  });
+
+  test('invalidates workspaces with React Query v5 object syntax after create', async () => {
+    api.get.mockResolvedValue({ data: [] });
+    api.post.mockImplementation((url) => {
+      if (url === '/api/workspaces/') {
+        return Promise.resolve({
+          data: { workspace: { id: 'ws-new', name: 'New Workspace' } },
+        });
+      }
+      if (url === '/api/workspaces/switch/') {
+        return Promise.resolve({ data: { workspace_id: 'ws-new' } });
+      }
+      return Promise.reject(new Error(`Unexpected POST ${url}`));
+    });
+    const { queryClient } = renderPage();
+    const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries');
+
+    const nameInput = await openCreateModal();
+    expect(nameInput).toHaveAccessibleName('Workspace name');
+    fireEvent.change(nameInput, {
+      target: { value: 'New Workspace' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /^Create workspace$/i }));
+
+    await waitFor(() => {
+      expect(api.post).toHaveBeenCalledWith('/api/workspaces/', {
+        name: 'New Workspace',
+        description: '',
+      });
+      expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['workspaces'] });
+      expect(screen.getByText('Workspace Home')).toBeInTheDocument();
     });
   });
 });
