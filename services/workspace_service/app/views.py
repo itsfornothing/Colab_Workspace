@@ -14,7 +14,8 @@ from .models import (
     Channel, ChannelMembership, Message, Notification, WorkspaceInviteLink,
 )
 from .services import (
-    create_workspace_service, invite_user_service, accept_invitation_service,
+    create_workspace_service, update_workspace_service,
+    invite_user_service, accept_invitation_service,
     is_admin, create_channel_service, add_channel_member_service,
     remove_channel_member_service, archive_channel_service,
     update_membership_role_service, remove_member_service,
@@ -95,10 +96,24 @@ def workspace_detail(request, workspace_id):
     if request.method == "PATCH":
         if not is_admin(request.user, workspace):
             raise PermissionDenied({"detail": "Admins only."})
-        for field in ("name", "description", "avatar_url", "slug"):
+        updates = {}
+        if "name" in request.data:
+            raw_name = request.data.get("name")
+            if not isinstance(raw_name, str):
+                raise ValidationError({"name": "Workspace name must be a string."})
+            name = raw_name.strip()
+            if not name:
+                raise ValidationError({"name": "Workspace name cannot be empty."})
+            if len(name) > 255:
+                raise ValidationError({"name": "Workspace name cannot exceed 255 characters."})
+            updates["name"] = name
+        for field in ("description", "avatar_url", "slug"):
             if field in request.data:
-                setattr(workspace, field, request.data[field])
-        workspace.save()
+                updates[field] = request.data[field]
+        try:
+            workspace = update_workspace_service(workspace, **updates)
+        except ValueError as exc:
+            raise ValidationError({"slug": str(exc)})
         _invalidate_workspace_members_cache(workspace, extra_user_id=request.user.id)
         return Response(WorkspaceSerializer(workspace).data)
  
