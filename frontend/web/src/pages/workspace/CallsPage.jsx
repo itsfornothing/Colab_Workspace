@@ -1,11 +1,11 @@
 import { useState, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Video, Plus, Users, Clock, History, Search, X, Check } from 'lucide-react';
+import { Video, Plus, Users, Clock, History, Search, X, Check, AlertCircle } from 'lucide-react';
 import { format } from 'date-fns';
 import api from '@/lib/axiosClient';
+import { getApiErrorMessage } from '@/lib/apiError';
 import { useCallLifecycle } from '@/hooks/useCallLifecycle';
-import { useCallStore } from '@/stores/callStore';
 import Button from '@/components/ui/Button';
 import Skeleton from '@/components/ui/Skeleton';
 import Modal from '@/components/ui/Modal';
@@ -14,8 +14,6 @@ import Badge from '@/components/ui/Badge';
 import Avatar from '@/components/ui/Avatar';
 import CallHistoryList from '@/components/calls/CallHistoryList';
 import toast from 'react-hot-toast';
-
-const WS_BASE = import.meta.env.VITE_WS_URL || 'ws://localhost:8000';
 
 export default function CallsPage() {
   const { workspaceId } = useParams();
@@ -37,7 +35,12 @@ export default function CallsPage() {
   // will relay the WS invite via its own connection).
   const { initiateCall, invitationStatuses } = useCallLifecycle({ workspaceId });
 
-  const { data: rooms = [], isLoading } = useQuery({
+  const {
+    data: rooms = [],
+    isLoading,
+    isError: roomsError,
+    refetch: refetchRooms,
+  } = useQuery({
     queryKey: ['call-rooms', workspaceId],
     queryFn: async () => {
       const { data } = await api.get(`/api/chat/rooms/?workspace=${workspaceId}`);
@@ -46,7 +49,13 @@ export default function CallsPage() {
   });
 
   // ── User search for invitee picker ────────────────────────────────────
-  const { data: searchResults = [], isFetching: isSearching } = useQuery({
+  const {
+    data: searchResults = [],
+    isFetching: isSearching,
+    isError: searchError,
+    error: searchQueryError,
+    refetch: refetchSearch,
+  } = useQuery({
     queryKey: ['user-search', userSearch],
     queryFn: async () => {
       if (!userSearch.trim() || userSearch.trim().length < 1) return [];
@@ -85,7 +94,7 @@ export default function CallsPage() {
     try {
       const inviteeIds = selectedUsers.map((u) => u.id);
       const room = await initiateCall(roomName.trim(), inviteeIds, workspaceId);
-      qc.invalidateQueries(['call-rooms', workspaceId]);
+      qc.invalidateQueries({ queryKey: ['call-rooms', workspaceId] });
       handleCloseCreate();
       navigate(`/w/${workspaceId}/calls/${room.id}`);
     } catch {
@@ -147,6 +156,15 @@ export default function CallsPage() {
         isLoading ? (
           <div className="space-y-3">
             {[1, 2, 3].map((i) => <Skeleton key={i} className="h-20 rounded-xl" />)}
+          </div>
+        ) : roomsError ? (
+          <div className="text-center py-16 text-[var(--color-text-hint)]" role="alert">
+            <AlertCircle size={40} className="mx-auto mb-3 text-danger opacity-70" />
+            <p className="font-medium text-[var(--color-text-heading)]">Failed to load call rooms</p>
+            <p className="text-sm mt-1">The calls service may be unavailable. Please try again.</p>
+            <Button variant="outline" size="sm" className="mt-4" onClick={() => refetchRooms()}>
+              Retry
+            </Button>
           </div>
         ) : rooms.length === 0 ? (
           <div className="text-center py-16 text-[var(--color-text-hint)]">
@@ -236,6 +254,7 @@ export default function CallsPage() {
               <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-text-hint)]" />
               <input
                 type="text"
+                aria-label="Search users"
                 value={userSearch}
                 onChange={(e) => setUserSearch(e.target.value)}
                 placeholder="Search by name or username…"
@@ -248,6 +267,17 @@ export default function CallsPage() {
               <div className="mt-1 max-h-40 overflow-y-auto border border-[var(--color-border)] rounded-lg bg-bg-elevated">
                 {isSearching ? (
                   <div className="p-3 text-sm text-[var(--color-text-hint)]">Searching…</div>
+                ) : searchError ? (
+                  <div className="p-3 text-sm text-danger flex items-center justify-between gap-2" role="alert">
+                    <span>{getApiErrorMessage(searchQueryError, 'Failed to search users')}</span>
+                    <button
+                      type="button"
+                      onClick={() => refetchSearch()}
+                      className="font-medium underline hover:no-underline shrink-0"
+                    >
+                      Retry
+                    </button>
+                  </div>
                 ) : searchResults.length === 0 ? (
                   <div className="p-3 text-sm text-[var(--color-text-hint)]">No users found</div>
                 ) : (

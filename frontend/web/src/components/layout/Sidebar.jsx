@@ -82,7 +82,7 @@ export default function Sidebar({ collapsed = false }) {
               <span className="text-xs font-semibold uppercase tracking-wider text-[var(--color-text-hint)]">
                 Channels
               </span>
-              <button className="p-0.5 rounded hover:bg-bg-elevated text-[var(--color-text-hint)]">
+              <button aria-label="New channel" className="p-0.5 rounded hover:bg-bg-elevated text-[var(--color-text-hint)]">
                 <Plus size={14} />
               </button>
             </div>
