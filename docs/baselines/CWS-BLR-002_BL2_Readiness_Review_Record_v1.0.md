@@ -228,3 +228,14 @@ The sign-off table in Section 6 remains blank.
 | G1, G6 | Revised CI Register at registered path; BL1 record completion/re-review (corrected tag only after C-01/C-05); second non-author retrospective confirmation; register/README/release notes updates | Firaol, Fikir, Eyuel |
 | G10, all | CCB Session No. 3 written positions on Papers 1–5; CR-001/002/003 closure decisions only after evidence is merged and verified | Halid (Chair), all members |
 | G2, G9 | Release notes completion, commit SHA, annotated tags and GitHub Releases only after BL1/BL2 approval and CCB decision | Fikir, Firaol |
+
+### 5. Closure of PR #13 and PR #18 — later on 31 December 2026
+
+> After the gate review above was posted (issue #15 comment 8247547849, 07:24:45 UTC), the Chair closed the two remaining open pull requests **without merging**. This is an administrative action of the Chair, **not a CCB decision**; the gate result below does not change.
+
+| PR | Closed (UTC) | Head / base | Closure comment | Effect on the gates |
+|---|---|---|---|---|
+| **#13** — preliminary PCA/FCA (author Eyuel763) | 2026-12-31 07:35:50 UTC | `c107c840` / `2b08c2d` | 8247763807 (posted 07:35:48 UTC) | Not merged; no approval; no finding closed. **G7 remains NOT MET**; G3/G5 remain partial. Final **CWS-DOC-007** must come in a new PR after live E2E |
+| **#18** — CR-002 slugs + security/infrastructure (author EkramJemalH) | 2026-12-31 07:35:53 UTC | `3b87f324` / `2b08c2d` | 8247764241 (posted 07:35:49 UTC) | Not merged; no approval; CR-002 stays OPEN. **G4 and G8 remain NOT MET**; G5 remains partial. A new PR must carry the CR-002 race/rename work and the dependency/image/gateway remediation |
+
+**Gate result unchanged: 0 of 10 met; 2 partial (G3, G5); 8 not met.** Closing the PRs does not meet any gate, close any CR or finding, or change `main` (`5c605e81`), the 8 failing checks (`Dependency audit` + 7 `Trivy image scan`), tags, releases (0) or deployments (0). Their branch content remains unmerged; replacement PRs are required for (a) CR-002/security remediation and (b) final CWS-DOC-007. Announced on issue #15 as comment 8247778661 (31 Dec 07:36:32 UTC). At 07:38 UTC no replacement PR existed; the only open PR was records PR #26.

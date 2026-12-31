@@ -110,4 +110,8 @@ PR #13 remains at `c107c840` with changes requested: report still headed `CWS-AU
 - Live record: GitHub issue #15 comments 8247523982 (Session No. 3 notice), 8247547849 (Gate Review No. 2) and 8247679862 (Session No. 3 minute), plus later comments if any. Records PR #26: https://github.com/itsfornothing/Colab_Workspace/pull/26.
 - Local evidence archive: `evidence/2026-12-31_github/` (not committed to the repository).
 
+## 7. Same-day update — closure of PR #13 and PR #18 (not a CCB decision)
+
+After the minute was posted, the Chair closed **PR #13** (07:35:50 UTC; closure comment 8247763807) and **PR #18** (07:35:53 UTC; closure comment 8247764241) **without merging**, and recorded the action on issue #15 (comment 8247778661, 07:36:32 UTC). Both had remained unchanged since 28 December with `CHANGES_REQUESTED`. This was an administrative action of the Chair, **not a CCB decision**: it does not change the Session No. 3 minute (no quorum, no decisions, Papers 1–5 deferred / not minuted), does not close CR-001/002/003 or any audit finding, does not meet any Gate Review No. 2 criterion, and does not change `main` `5c605e81`, the 8 failing checks, tags or releases (0). Replacement PRs are required for the CR-002 slug implementation with security/infrastructure remediation, and for the final CWS-DOC-007 audit after live E2E. The notice and Papers 1–5 in §4 remain as posted.
+
 *Prepared by Halid Mohammed (0616/15), Chair of the CCB, 31 December 2026.*
